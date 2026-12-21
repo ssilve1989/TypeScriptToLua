@@ -6,7 +6,7 @@ on:
   pull_request:
 
 env:
-  NODE_VERSION: 20.17.0
+  NODE_VERSION: 26
 
 jobs:
   lint:
@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Use Node.js 16.14.0
+      - name: Use Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -64,7 +64,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: commit
-      - name: Use Node.js 16.14.0
+      - name: Use Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
