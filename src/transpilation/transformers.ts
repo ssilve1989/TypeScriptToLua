@@ -56,7 +56,7 @@ export function loadTransformersFromOptions(
 export function applyCustomTransformers(
     sourceFile: ts.SourceFile,
     program: ts.Program,
-    transformers: readonly (ts.TransformerFactory<ts.SourceFile> | ts.CustomTransformerFactory)[]
+    transformers: ReadonlyArray<ts.TransformerFactory<ts.SourceFile> | ts.CustomTransformerFactory>
 ): ts.SourceFile {
     if (transformers.length === 0) return sourceFile;
 
@@ -176,10 +176,7 @@ function loadTransformer(
             transformer = factory as RawTransformerFactory;
             break;
         case "compilerOptions":
-            transformer = (factory as CompilerOptionsTransformerFactory)(
-                program.getCompilerOptions() as CompilerOptions,
-                extraOptions
-            );
+            transformer = (factory as CompilerOptionsTransformerFactory)(program.getCompilerOptions(), extraOptions);
             break;
         default: {
             const optionName = `--${optionPath}.type`;
@@ -204,7 +201,7 @@ function loadTransformer(
             wrappedTransformer = { after: transformer };
         } else if (afterDeclarations) {
             wrappedTransformer = {
-                afterDeclarations: transformer as ts.TransformerFactory<ts.SourceFile>,
+                afterDeclarations: transformer,
             };
         } else {
             wrappedTransformer = { before: transformer };
