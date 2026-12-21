@@ -1,23 +1,12 @@
+import { jsxEntities } from "./jsx-entities";
+
+// Same regex and lookup as TypeScript's decodeEntities in its JSX transformer.
 function decodeJsxEntities(text: string): string {
-    return text.replace(/&(?:#x([0-9a-fA-F]+)|#([0-9]+)|([a-zA-Z]+));/g, (match, hex, dec, named) => {
-        if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
+    return text.replace(/&(?:#(?:(\d+)|x([\da-fA-F]+))|(\w+));/g, (match, dec, hex, word) => {
         if (dec) return String.fromCodePoint(Number.parseInt(dec, 10));
-        switch (named) {
-            case "lt":
-                return "<";
-            case "gt":
-                return ">";
-            case "amp":
-                return "&";
-            case "quot":
-                return '"';
-            case "apos":
-                return "'";
-            case "nbsp":
-                return "\u00A0";
-            default:
-                return match;
-        }
+        if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
+        const ch = jsxEntities.get(word);
+        return ch ? String.fromCodePoint(ch) : match;
     });
 }
 
