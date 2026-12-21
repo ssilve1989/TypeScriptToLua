@@ -15,6 +15,25 @@
     <a href="https://github.com/TypeScriptToLua/TypeScriptToLua/blob/master/CONTRIBUTING.md">Contribution guidelines</a>
 </div>
 
+## About this fork
+
+This fork runs on TypeScript 7.1 and Node 26. It publishes `@ssilve1989/typescript-to-lua` to GitHub Packages.
+
+To install it, point the scope at GitHub Packages in `.npmrc`. GitHub Packages needs a token with the `read:packages` scope, even for public packages.
+
+```ini
+@ssilve1989:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Install it under the usual name, so imports and the `tstl` command do not change:
+
+```sh
+npm install --save-dev typescript-to-lua@npm:@ssilve1989/typescript-to-lua@^2.0.0 typescript@7.1.2
+```
+
+To release, run `npm version <patch|minor|major>`. It builds, tests and pushes a `v*` tag, and the Release workflow publishes the tag.
+
 ---
 
 A generic TypeScript to Lua transpiler. Write your code in TypeScript and publish Lua!

@@ -1,12 +1,15 @@
 name: Release
 
+# Publishes @ssilve1989/typescript-to-lua to GitHub Packages.
+# Push a version tag (from `npm version <patch|minor|major>`) or run it by hand.
 on:
   push:
-    tags: "*"
+    tags: "v*"
+  workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: read
+  packages: write
 
 jobs:
   release:
@@ -14,12 +17,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Use Node.js 26
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: 26
-          registry-url: "https://registry.npmjs.org"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@ssilve1989"
       - run: npm ci
-      - run: npm run build
+      # CI runs only on request, so test here before publishing. pretest also lints and builds.
+      - run: npm test
       - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
