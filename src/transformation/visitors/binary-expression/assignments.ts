@@ -178,10 +178,7 @@ export function transformAssignmentExpression(
     }
 
     if (ts.isObjectLiteralExpression(expression.left) || ts.isArrayLiteralExpression(expression.left)) {
-        const { statements, result } = transformDestructuredAssignmentExpression(
-            context,
-            expression as ts.DestructuringAssignment
-        );
+        const { statements, result } = transformDestructuredAssignmentExpression(context, expression);
         context.addPrecedingStatements(statements);
         return result;
     }
@@ -246,7 +243,7 @@ export function transformAssignmentStatement(
     validateAssignment(context, expression.right, rightType, leftType);
 
     if (ts.isObjectLiteralExpression(expression.left) || ts.isArrayLiteralExpression(expression.left)) {
-        if (canBeTransformedToLuaAssignmentStatement(context, expression as ts.DestructuringAssignment)) {
+        if (canBeTransformedToLuaAssignmentStatement(context, expression)) {
             const rightType = context.checker.getTypeAtLocation(expression.right);
             let right: lua.Expression | lua.Expression[];
 

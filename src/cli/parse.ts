@@ -137,7 +137,7 @@ export function updateParsedConfigFile(parsedConfigFile: ts.ParsedCommandLine): 
         }
     }
 
-    return parsedConfigFile as ParsedCommandLine;
+    return parsedConfigFile;
 }
 
 export function parseCommandLine(args: string[]): ParsedCommandLine {
@@ -178,7 +178,7 @@ function updateParsedCommandLine(parsedCommandLine: ts.ParsedCommandLine, args: 
         }
     }
 
-    return parsedCommandLine as ParsedCommandLine;
+    return parsedCommandLine;
 }
 
 interface CommandLineArgument extends ReadValueResult {

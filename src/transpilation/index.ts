@@ -117,7 +117,7 @@ export function createVirtualProgram(input: Record<string, string>, options: Com
     const fileSystem = createFileSystemWithLib(entries);
     const snapshot = api.createSnapshot({
         fileSystem,
-        createPrograms: [{ rootFiles, compilerOptions: virtualOptions as ts.RawCompilerOptions }],
+        createPrograms: [{ rootFiles, compilerOptions: virtualOptions }],
     });
     const project = snapshot.getProjects()[0];
     if (!project) {
@@ -125,7 +125,7 @@ export function createVirtualProgram(input: Record<string, string>, options: Com
         throw new Error("Failed to create virtual TypeScript program");
     }
     ts.markVirtualProgram(project.program);
-    ts.attachCustomCompilerOptions(project.program, options as Record<string, unknown>);
+    ts.attachCustomCompilerOptions(project.program, options);
     ts.registerProgramSnapshot(project.program, snapshot);
     return project.program;
 }

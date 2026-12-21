@@ -179,7 +179,7 @@ export function attachCustomCompilerOptions(program: Program, rawOptions: Record
     let cached: Record<string, unknown> | undefined;
     Object.defineProperty(program, "getCompilerOptions", {
         configurable: true,
-        value: () => {
+        value() {
             if (!cached) {
                 cached = { ...rawOptions, ...origGetCompilerOptions() };
                 if (rawOptions.plugins !== undefined) {
@@ -194,7 +194,9 @@ export function attachCustomCompilerOptions(program: Program, rawOptions: Record
 export function createProgram(
     rootNames: readonly string[],
     options: RawCompilerOptions,
-    createProgramOptions?: { projectReferences?: readonly { path: string; prepend?: boolean; circular?: boolean }[] }
+    createProgramOptions?: {
+        projectReferences?: ReadonlyArray<{ path: string; prepend?: boolean; circular?: boolean }>;
+    }
 ): Program {
     const api = getSharedApi();
     const cleanedOptions: Record<string, unknown> = { ...options };
@@ -202,7 +204,7 @@ export function createProgram(
         typeof cleanedOptions.configFilePath === "string" ? cleanedOptions.configFilePath : undefined;
     const program = api.createProgram(
         rootNames,
-        cleanedOptions as RawCompilerOptions,
+        cleanedOptions,
         createProgramOptions?.projectReferences
             ? { projectReferences: createProgramOptions.projectReferences }
             : undefined
@@ -699,7 +701,7 @@ export function skipOuterExpressions(
     return current;
 }
 
-export function displayPartsToString(displayParts: readonly { text: string }[] | string | undefined): string {
+export function displayPartsToString(displayParts: ReadonlyArray<{ text: string }> | string | undefined): string {
     if (!displayParts) return "";
     if (typeof displayParts === "string") return displayParts;
     return displayParts.map(p => p.text).join("");

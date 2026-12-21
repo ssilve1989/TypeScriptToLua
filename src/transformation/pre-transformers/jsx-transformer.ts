@@ -1,7 +1,7 @@
 function decodeJsxEntities(text: string): string {
     return text.replace(/&(?:#x([0-9a-fA-F]+)|#([0-9]+)|([a-zA-Z]+));/g, (match, hex, dec, named) => {
-        if (hex) return String.fromCodePoint(parseInt(hex, 16));
-        if (dec) return String.fromCodePoint(parseInt(dec, 10));
+        if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
+        if (dec) return String.fromCodePoint(Number.parseInt(dec, 10));
         switch (named) {
             case "lt":
                 return "<";
@@ -132,8 +132,10 @@ function transformJsxChildren(children: readonly ts.JsxChild[], visit: (node: ts
 
 export function transformJsxSourceFile(sourceFile: ts.SourceFile, options: CompilerOptions): ts.SourceFile {
     const jsxPragma = sourceFile.text.match(/@jsx\s+([A-Za-z_$][\w$.]*)/);
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty jsxFactory uses the default
     const factoryName = jsxPragma ? jsxPragma[1] : options.jsxFactory || "React.createElement";
     const fragPragma = sourceFile.text.match(/@jsxFrag\s+([A-Za-z_$][\w$.]*)/);
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty jsxFragmentFactory uses the default
     const fragmentName = fragPragma ? fragPragma[1] : options.jsxFragmentFactory || "React.Fragment";
 
     function visit(node: ts.Node): ts.Node {

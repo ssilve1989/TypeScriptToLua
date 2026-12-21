@@ -113,7 +113,7 @@ export function getFileAnnotations(sourceFile: ts.SourceFile): AnnotationsMap {
 
 function getTagArgsFromComment(tag: ts.JSDocTag): string[] {
     if (tag.comment) {
-        const comment: string | readonly { text: string }[] = tag.comment as any;
+        const comment: string | ReadonlyArray<{ text: string }> = tag.comment;
         const fullText = typeof comment === "string" ? comment : comment.map(part => part.text).join("");
         const firstLine = fullText.split("\n")[0];
         return firstLine.trim().split(" ");

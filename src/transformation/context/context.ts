@@ -31,7 +31,7 @@ export class TransformationContext {
     public readonly resolver: EmitResolver;
     public readonly precedingStatementsStack: lua.Statement[][] = [];
 
-    public readonly options: CompilerOptions = this.program.getCompilerOptions() as CompilerOptions;
+    public readonly options: CompilerOptions = this.program.getCompilerOptions();
     public readonly luaTarget = this.options.luaTarget ?? LuaTarget.Universal;
     public readonly isModule = ts.isExternalModule(this.sourceFile);
     public readonly isStrict =
