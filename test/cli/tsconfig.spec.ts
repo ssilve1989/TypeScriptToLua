@@ -108,6 +108,13 @@ describe("tsconfig extends", () => {
         expect(parsedConfig.options).toMatchObject({ luaTarget: "5.4" });
     });
 
+    test("resolves npm extends through package.json exports", () => {
+        const parsedConfig = parseConfigFileWithSystem(
+            path.join(__dirname, "tsconfig", "extends-exports", "tsconfig.json")
+        );
+        expect(parsedConfig.options).toMatchObject({ luaTarget: "5.1" });
+    });
+
     test("can handle tsconfig files with comments", () => {
         const parsedConfig = parseConfigFileWithSystem(path.join(__dirname, "tsconfig", "tsconfig.with-comments.json"));
         expect(parsedConfig.options).toMatchObject({ luaTarget: "5.3" });

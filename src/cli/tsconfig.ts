@@ -1,3 +1,4 @@
+import { createRequire } from "module";
 import * as path from "path";
 import * as resolve from "resolve";
 import * as ts from "../ts";
@@ -119,6 +120,16 @@ function isRelativePath(p: string): boolean {
 }
 
 function resolveNpmModuleConfig(moduleName: string, configRootDir: string): string | undefined {
+    // Node's resolver honors package.json "exports", which TypeScript also uses for npm extends.
+    const nodeRequire = createRequire(path.join(configRootDir, "tsconfig.json"));
+    for (const request of [moduleName, `${moduleName}/tsconfig.json`]) {
+        try {
+            const resolved = nodeRequire.resolve(request);
+            if (resolved.endsWith(".json")) return resolved;
+        } catch {
+            // Fall through to the next candidate.
+        }
+    }
     try {
         return resolve.sync(moduleName, {
             basedir: configRootDir,
