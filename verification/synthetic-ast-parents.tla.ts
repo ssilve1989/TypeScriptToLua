@@ -6,7 +6,7 @@ type NodeId = "none" | "fn" | "blockRemote" | "blockSynth1" | "blockSynth2" | "a
 
 let phase: Phase = "initial";
 let activeBlock: "blockRemote" | "blockSynth1" | "blockSynth2" = "blockRemote";
-let parentOf: Record<NodeId, NodeId> = {
+const parentOf: Record<NodeId, NodeId> = {
     none: "none",
     fn: "none",
     blockRemote: "fn",
@@ -14,7 +14,7 @@ let parentOf: Record<NodeId, NodeId> = {
     blockSynth2: "none",
     awaitNode: "blockRemote",
 };
-let originalOf: Record<NodeId, NodeId> = {
+const originalOf: Record<NodeId, NodeId> = {
     none: "none",
     fn: "fn",
     blockRemote: "blockRemote",

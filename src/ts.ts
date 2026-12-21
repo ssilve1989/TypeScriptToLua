@@ -170,7 +170,7 @@ export const factory = {
         return ast.factory.createKeywordExpression(ast.SyntaxKind.FalseKeyword);
     },
     createModifier<TKind extends ast.ModifierSyntaxKind>(kind: TKind): ast.ModifierToken<TKind> {
-        return ast.factory.createToken(kind) as ast.ModifierToken<TKind>;
+        return ast.factory.createToken(kind);
     },
     createStringLiteral(text: string): ast.StringLiteral {
         return ast.factory.createStringLiteral(text, ast.TokenFlags.None);
@@ -262,7 +262,7 @@ export function parseCommandLine(commandLine: readonly string[]): sync.ParsedCom
                 const rel = norm.slice(cwdPrefix.length);
                 if (commandLine.includes(rel)) return rel as sync.RootedFilePath;
             }
-            return f as sync.RootedFilePath;
+            return f;
         }),
     };
 }
@@ -365,7 +365,7 @@ export interface CustomTransformer {
 }
 export type CustomTransformerFactory = (context: TransformationContext) => CustomTransformer;
 export interface CustomTransformers {
-    before?: (TransformerFactory<ast.SourceFile> | CustomTransformerFactory)[];
-    after?: (TransformerFactory<ast.SourceFile> | CustomTransformerFactory)[];
-    afterDeclarations?: (TransformerFactory<ast.SourceFile> | CustomTransformerFactory)[];
+    before?: Array<TransformerFactory<ast.SourceFile> | CustomTransformerFactory>;
+    after?: Array<TransformerFactory<ast.SourceFile> | CustomTransformerFactory>;
+    afterDeclarations?: Array<TransformerFactory<ast.SourceFile> | CustomTransformerFactory>;
 }

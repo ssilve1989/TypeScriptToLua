@@ -6,7 +6,7 @@ type ProgramSlotState = "none" | "direct" | "snapshot" | "disposed";
 
 let apiState: ApiState = "idle";
 let exitHookRegistered = false;
-let programs: Record<Slot, ProgramSlotState> = { p1: "none", p2: "none" };
+const programs: Record<Slot, ProgramSlotState> = { p1: "none", p2: "none" };
 let liveSnapshots = 0;
 
 export const createDirectProgram = (slot: Slot) => {
