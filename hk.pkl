@@ -1,0 +1,25 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+    ["oxlint"] = Builtins.ox_lint
+    ["prettier"] = Builtins.prettier
+    // One project-wide check. The built-in step also checks test fixture tsconfigs, which must fail.
+    ["tsc"] {
+        glob = List("src/**/*.ts")
+        check = "tsc --noEmit"
+    }
+}
+
+hooks {
+    ["pre-commit"] {
+        fix = true
+        stash = "git"
+        steps = linters
+    }
+    ["check"] { steps = linters }
+    ["fix"] {
+        fix = true
+        steps = linters
+    }
+}

@@ -26,6 +26,10 @@ To get familiar with the project structure, here is a short overview of each dir
   - `test/translation/`
     - **[Obsolete]** Contains tests that only check the transpiled Lua String. We prefer adding unit/functional tests over translation tests. This directory will probably be removed at some point.
 
+## Setup
+
+Install [mise](https://mise.jdx.dev), then run `mise install` in the repository. It installs Node, the npm packages and a pre-commit hook. The hook runs oxlint, Prettier and `tsc` on staged files (see `hk.pkl`). Run all checks with `hk check --all`.
+
 ## Running Tests
 
 The tests for this project can be executed using the standard `npm test`. This runs all tests.
@@ -34,9 +38,7 @@ Due to the time required to run all tests, it is impractical to run every test w
 
 - Use `npm test name` to run tests that match a file name pattern
 
-- Use `npm test -- --watch [name]` to start tests and rerun them on change
-
-- Check out `Watch Usage` in the watching interface to get information about filtering tests without restarting CLI
+- Use `npx vitest [name]` to start tests and rerun them on change
 
 - Use `.only` and `.skip` to filter executed tests in the file
 

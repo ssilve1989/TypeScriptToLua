@@ -1,0 +1,12 @@
+[tools]
+node = "26"
+hk = "2.18.0"
+pkl = "0.33.2"
+
+[env]
+# hk runs oxlint, prettier and tsc from the project's own npm packages.
+_.path = ["./node_modules/.bin"]
+
+[hooks]
+# `mise install` also installs npm packages and the git hooks.
+postinstall = ["npm ci", "hk install --mise"]
