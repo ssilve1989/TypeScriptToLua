@@ -46,3 +46,18 @@ export const compilerOptions =
             return ts.factory.updateReturnStatement(node, ts.factory.createTrue());
         });
     };
+
+export const renameFunction: TS.TransformerFactory<TS.SourceFile> = context => file =>
+    visitAndReplace(context, file, node => {
+        if (!ts.isFunctionDeclaration(node)) return;
+        return ts.factory.updateFunctionDeclaration(
+            node,
+            node.modifiers,
+            node.asteriskToken,
+            ts.factory.createIdentifier("renamed"),
+            node.typeParameters,
+            node.parameters,
+            node.type,
+            node.body
+        );
+    });

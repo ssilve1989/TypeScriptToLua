@@ -107,6 +107,26 @@ export function applyCustomTransformers(
     return current;
 }
 
+// The native declaration emit returns text only, so we parse it, transform it and print it again.
+// shortcut: the .d.ts.map is not updated, so it can be wrong after a transformer changes the file.
+export function applyDeclarationTransformers(
+    fileName: string,
+    text: string,
+    program: ts.Program,
+    transformers: ReadonlyArray<ts.TransformerFactory<ts.SourceFile> | ts.CustomTransformerFactory>
+): string {
+    if (transformers.length === 0) return text;
+
+    const api = ts.getSharedApi();
+    const retained = api.createSourceFile(fileName, text);
+    try {
+        const result = applyCustomTransformers(retained.sourceFile, program, transformers);
+        return result === retained.sourceFile ? text : api.printer.printFile(result);
+    } finally {
+        retained.dispose();
+    }
+}
+
 export function stripParenthesisExpressions(sourceFile: ts.SourceFile): ts.SourceFile {
     function unwrapParentheses(node: ts.Expression): ts.Expression {
         while (ts.isParenthesizedExpression(node) && !ts.isOptionalChain(node.expression)) {

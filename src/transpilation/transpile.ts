@@ -5,13 +5,14 @@ import { createPrinter } from "../LuaPrinter";
 import { createVisitorMap, transformSourceFile } from "../transformation";
 import { isNonNull } from "../utils";
 import { Plugin } from "./plugins";
-import { applyCustomTransformers, loadTransformersFromOptions } from "./transformers";
+import { applyCustomTransformers, applyDeclarationTransformers, loadTransformersFromOptions } from "./transformers";
 import { EmitHost, ProcessedFile } from "./utils";
 import * as performance from "../measure-performance";
 
 export interface TranspileOptions {
     program: ts.Program;
     sourceFiles?: ts.SourceFile[];
+    customTransformers?: ts.CustomTransformers;
     plugins?: Plugin[];
 }
 
@@ -23,7 +24,7 @@ export interface TranspileResult {
 export function getProgramTranspileResult(
     emitHost: EmitHost,
     writeFileResult: ts.WriteFileCallback,
-    { program, sourceFiles: targetSourceFiles, plugins = [] }: TranspileOptions
+    { program, sourceFiles: targetSourceFiles, customTransformers = {}, plugins = [] }: TranspileOptions
 ): TranspileResult {
     performance.startSection("beforeTransform");
 
@@ -35,7 +36,17 @@ export function getProgramTranspileResult(
 
     const diagnostics = validateOptions(options);
     const transformersFromOptions = loadTransformersFromOptions(program, diagnostics);
-    const customSourceTransformers = [...transformersFromOptions.before, ...transformersFromOptions.after];
+    // Same order as upstream getTransformers.
+    const customSourceTransformers = [
+        ...(customTransformers.before ?? []),
+        ...transformersFromOptions.before,
+        ...transformersFromOptions.after,
+        ...(customTransformers.after ?? []),
+    ];
+    const declarationTransformers = [
+        ...transformersFromOptions.afterDeclarations,
+        ...(customTransformers.afterDeclarations ?? []),
+    ];
 
     const transpiledFiles: ProcessedFile[] = [];
 
@@ -139,10 +150,12 @@ export function getProgramTranspileResult(
         diagnostics.push(...declEmit.diagnostics);
         const emitBOM = options.emitBOM ?? false;
         for (const [fileName, outputFile] of declEmit.outputFiles) {
+            const isDeclaration = fileName.endsWith(".d.ts");
+            const declarationText = isDeclaration
+                ? applyDeclarationTransformers(fileName, outputFile.text, program, declarationTransformers)
+                : outputFile.text;
             const text =
-                options.noImplicitSelf && fileName.endsWith(".d.ts")
-                    ? `/** @noSelfInFile */\n${outputFile.text}`
-                    : outputFile.text;
+                options.noImplicitSelf && isDeclaration ? `/** @noSelfInFile */\n${declarationText}` : declarationText;
             const sf = outputFile.sourceFileName ? program.getSourceFile(outputFile.sourceFileName) : undefined;
             writeFileResult(fileName, text, emitBOM, undefined, sf ? [sf] : undefined);
         }
