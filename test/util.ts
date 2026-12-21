@@ -231,18 +231,17 @@ export abstract class TestBuilder {
     @memoize
     public getProgram(): ts.Program {
         this.hasProgram = true;
+        const prog = this.createVirtualProgram(this.options);
+        activeTestPrograms.push(prog);
+        return prog;
+    }
 
+    private createVirtualProgram(options: tstl.CompilerOptions): ts.Program {
         // Exclude lua files from TS program, but keep them in extraFiles so module resolution can find them
         const nonLuaExtraFiles = Object.fromEntries(
             Object.entries(this.extraFiles).filter(([fileName]) => !fileName.endsWith(".lua"))
         );
-
-        const prog = tstl.createVirtualProgram(
-            { ...nonLuaExtraFiles, [this.mainFileName]: this.getTsCode() },
-            this.options
-        );
-        activeTestPrograms.push(prog);
-        return prog;
+        return tstl.createVirtualProgram({ ...nonLuaExtraFiles, [this.mainFileName]: this.getTsCode() }, options);
     }
 
     private getEmitHost(): EmitHost {
@@ -323,13 +322,7 @@ export abstract class TestBuilder {
 
     @memoize
     public getJsResult(): tstl.TranspileVirtualProjectResult {
-        const nonLuaExtraFiles = Object.fromEntries(
-            Object.entries(this.extraFiles).filter(([fileName]) => !fileName.endsWith(".lua"))
-        );
-        const jsProgram = tstl.createVirtualProgram(
-            { ...nonLuaExtraFiles, [this.mainFileName]: this.getTsCode() },
-            { ...this.options, module: ts.ModuleKind.CommonJS }
-        );
+        const jsProgram = this.createVirtualProgram({ ...this.options, module: ts.ModuleKind.CommonJS });
         try {
             const collector = createEmitOutputCollector(this.options.extension);
             const diagnostics: ts.Diagnostic[] = [];

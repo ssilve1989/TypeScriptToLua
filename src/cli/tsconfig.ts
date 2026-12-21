@@ -201,23 +201,3 @@ function getExtendedTstlOptions(
 
     return options;
 }
-
-export function createConfigFileUpdater(
-    optionsToExtend: CompilerOptions
-): (options: CompilerOptions) => ts.Diagnostic[] {
-    let configFileContent: string | undefined;
-    let lastParsedConfigFile: ParsedCommandLine;
-    return options => {
-        const configFilePath = options.configFilePath;
-        if (!configFilePath) return [];
-
-        const newContent = ts.sys.readFile(configFilePath);
-        if (configFileContent !== newContent) {
-            configFileContent = newContent;
-            lastParsedConfigFile = parseConfigFileWithSystem(configFilePath, optionsToExtend, ts.sys);
-        }
-
-        Object.assign(options, lastParsedConfigFile.options);
-        return lastParsedConfigFile.errors;
-    };
-}
