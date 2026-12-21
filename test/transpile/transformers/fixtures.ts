@@ -1,13 +1,17 @@
 import * as assert from "assert";
-import * as ts from "../../../src/ts";
-import * as tstl from "../../../src";
-import { visitAndReplace } from "./utils";
+// dist/ts.js re-exports typescript/ast, which Node cannot expose as named exports.
+import type * as TS from "../../../dist/ts.js";
+import tsModule from "../../../dist/ts.js";
+import * as tstl from "../../../dist/index.js";
+import { visitAndReplace } from "./utils.ts";
 
-export const program = (program: ts.Program, options: { value: any }): ts.TransformerFactory<ts.SourceFile> =>
+const ts: typeof TS = tsModule;
+
+export const program = (program: TS.Program, options: { value: any }): TS.TransformerFactory<TS.SourceFile> =>
     checker(program.getTypeChecker(), options);
 
 export const config =
-    ({ value }: { value: any }): ts.TransformerFactory<ts.SourceFile> =>
+    ({ value }: { value: any }): TS.TransformerFactory<TS.SourceFile> =>
     context =>
     file =>
         visitAndReplace(context, file, node => {
@@ -16,7 +20,7 @@ export const config =
         });
 
 export const checker =
-    (checker: ts.TypeChecker, { value }: { value: any }): ts.TransformerFactory<ts.SourceFile> =>
+    (checker: TS.TypeChecker, { value }: { value: any }): TS.TransformerFactory<TS.SourceFile> =>
     context =>
     file =>
         visitAndReplace(context, file, node => {
@@ -26,14 +30,14 @@ export const checker =
             return ts.factory.updateReturnStatement(node, value ? ts.factory.createTrue() : ts.factory.createFalse());
         });
 
-export const raw: ts.TransformerFactory<ts.SourceFile> = context => file =>
+export const raw: TS.TransformerFactory<TS.SourceFile> = context => file =>
     visitAndReplace(context, file, node => {
         if (!ts.isReturnStatement(node)) return;
         return ts.factory.updateReturnStatement(node, ts.factory.createTrue());
     });
 
 export const compilerOptions =
-    (options: tstl.CompilerOptions): ts.TransformerFactory<ts.SourceFile> =>
+    (options: tstl.CompilerOptions): TS.TransformerFactory<TS.SourceFile> =>
     context =>
     file => {
         assert.ok(options.plugins?.length === 1);

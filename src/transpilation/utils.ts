@@ -34,8 +34,6 @@ export interface EmitFile extends BaseFile {
 export const getConfigDirectory = (options: ts.CompilerOptions) =>
     options.configFilePath ? path.dirname(options.configFilePath) : process.cwd();
 
-const getTstlDirectory = () => path.dirname(__dirname);
-
 export function resolvePlugin(
     kind: string,
     optionName: string,
@@ -59,25 +57,17 @@ export function resolvePlugin(
 
     let commonjsModule: any;
     try {
+        // Node 26 loads .ts files natively when they use only erasable TypeScript syntax.
         commonjsModule = require(resolved);
-    } catch (firstErr: any) {
+    } catch (err) {
         if (resolved.endsWith(".ts") || resolved.endsWith(".tsx")) {
-            try {
-                const tsNodePath = resolve.sync("ts-node", { basedir: getTstlDirectory() });
-                const tsNode: { register(options?: { transpileOnly?: boolean }): void } = require(tsNodePath);
-                tsNode.register({ transpileOnly: true });
-                commonjsModule = require(resolved);
-            } catch (err) {
-                if (!isModuleNotFoundError(err)) {
-                    return { error: diagnosticFactories.toLoadItShouldBeTranspiled(kind, query) };
-                }
-                return { error: diagnosticFactories.toLoadItShouldBeTranspiled(kind, query) };
-            }
-        } else {
-            throw firstErr;
+            return { error: diagnosticFactories.toLoadItShouldBeTranspiled(kind, query) };
         }
+        throw err;
     }
-    const factoryModule = commonjsModule.__esModule ? commonjsModule : { default: commonjsModule };
+    // Node loads ES modules (such as .ts files with import/export) as namespace objects without __esModule.
+    const isModule = commonjsModule[Symbol.toStringTag] === "Module" || commonjsModule.__esModule;
+    const factoryModule = isModule ? commonjsModule : { default: commonjsModule };
     const result = factoryModule[importName];
     if (result === undefined) {
         return { error: diagnosticFactories.shouldHaveAExport(kind, query, importName) };

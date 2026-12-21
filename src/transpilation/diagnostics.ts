@@ -17,7 +17,7 @@ export const couldNotReadDependency = createDiagnosticFactory(
 
 export const toLoadItShouldBeTranspiled = createDiagnosticFactory(
     (kind: string, transform: string) =>
-        `To load "${transform}" ${kind} it should be transpiled or "ts-node" should be installed.`
+        `To load "${transform}" ${kind} it should be transpiled to JavaScript, or use only TypeScript syntax that Node.js can strip, with file extensions on relative imports.`
 );
 
 export const couldNotResolveFrom = createDiagnosticFactory(

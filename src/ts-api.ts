@@ -97,14 +97,15 @@ let sharedApi: API | undefined;
 let exitHookRegistered = false;
 const ownedSnapshots = new WeakMap<Program, Snapshot>();
 const programConfigPaths = new WeakMap<Program, string>();
-const virtualPrograms = new WeakSet<Program>();
+// A mark on the program, not module state, so a second tstl copy (such as one a plugin loads) sees it too.
+const virtualProgramMark = "__typescriptToLuaVirtualProgram";
 
 export function markVirtualProgram(program: Program): void {
-    virtualPrograms.add(program);
+    (program as any)[virtualProgramMark] = true;
 }
 
 export function isVirtualProgram(program: Program): boolean {
-    return virtualPrograms.has(program);
+    return (program as any)[virtualProgramMark] === true;
 }
 
 export function getApiLifecycleState(): ApiLifecycleState {

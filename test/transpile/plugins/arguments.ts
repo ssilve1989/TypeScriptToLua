@@ -1,5 +1,9 @@
-import * as ts from "../../../src/ts";
-import * as tstl from "../../../src";
+// dist/ts.js re-exports typescript/ast, which Node cannot expose as named exports.
+import type * as TS from "../../../dist/ts.js";
+import tsModule from "../../../dist/ts.js";
+import * as tstl from "../../../dist/index.js";
+
+const ts: typeof TS = tsModule;
 
 interface Options {
     name: string;

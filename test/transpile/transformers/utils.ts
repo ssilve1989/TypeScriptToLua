@@ -1,6 +1,10 @@
-import * as ts from "../../../src/ts";
+// dist/ts.js re-exports typescript/ast, which Node cannot expose as named exports.
+import type * as TS from "../../../dist/ts.js";
+import tsModule from "../../../dist/ts.js";
 
-export function visitAndReplace<T extends ts.Node>(context: ts.TransformationContext, node: T, visitor: ts.Visitor): T {
-    const visit: ts.Visitor = node => visitor(node) ?? ts.visitEachChild(node, visit, context);
+const ts: typeof TS = tsModule;
+
+export function visitAndReplace<T extends TS.Node>(context: TS.TransformationContext, node: T, visitor: TS.Visitor): T {
+    const visit: TS.Visitor = node => visitor(node) ?? ts.visitEachChild(node, visit, context);
     return ts.visitEachChild(node, visit, context);
 }

@@ -1,11 +1,11 @@
-import path = require("path");
-import type * as tstl from "../../../src";
+import * as path from "path";
+import type * as tstl from "../../../dist/index.js";
 
 const plugin: tstl.Plugin = {
     moduleResolution(moduleIdentifier) {
         if (moduleIdentifier.includes("absolutefoo")) {
             return path.join(
-                path.dirname(__dirname),
+                path.dirname(import.meta.dirname),
                 "module-resolution",
                 "project-with-module-resolution-plugin",
                 "lua_sources",
