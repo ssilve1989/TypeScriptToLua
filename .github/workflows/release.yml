@@ -18,7 +18,7 @@ jobs:
       - name: Use Node.js 24.12.0
         uses: actions/setup-node@v1
         with:
-          node-version: 24.12.0
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
       - run: npm ci
       - run: npm run build
