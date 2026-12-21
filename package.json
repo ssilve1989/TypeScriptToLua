@@ -1,11 +1,11 @@
 {
-    "name": "typescript-to-lua",
-    "version": "1.37.6",
+    "name": "@ssilve1989/typescript-to-lua",
+    "version": "2.0.0",
     "description": "A generic TypeScript to Lua transpiler. Write your code in TypeScript and publish Lua!",
-    "repository": "https://github.com/TypeScriptToLua/TypeScriptToLua",
+    "repository": "https://github.com/ssilve1989/TypeScriptToLua",
     "homepage": "https://typescripttolua.github.io/",
     "bugs": {
-        "url": "https://github.com/TypeScriptToLua/TypeScriptToLua/issues"
+        "url": "https://github.com/ssilve1989/TypeScriptToLua/issues"
     },
     "license": "MIT",
     "keywords": [
@@ -22,6 +22,9 @@
     ],
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com"
+    },
     "scripts": {
         "build": "tsc && npm run build-lualib",
         "build-lualib": "node dist/tstl.js -p src/lualib/tsconfig.json && node dist/tstl.js -p src/lualib/tsconfig.lua50.json",
