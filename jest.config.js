@@ -1,5 +1,3 @@
-const isCI = process.env.GITHUB_ACTIONS !== undefined;
-
 /** @type {Partial<import("@jest/types").Config.DefaultOptions>} */
 module.exports = {
     testMatch: ["**/test/**/*.spec.ts"],
@@ -14,13 +12,16 @@ module.exports = {
     setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
     testEnvironment: "node",
     testRunner: "jest-circus/runner",
-    preset: "ts-jest",
     transform: {
-        "^.+\\.ts?$": [
-            "ts-jest",
+        "^.+\\.tsx?$": [
+            "@swc/jest",
             {
-                tsconfig: "<rootDir>/test/tsconfig.json",
-                diagnostics: { warnOnly: !isCI },
+                jsc: {
+                    parser: { syntax: "typescript", decorators: true },
+                    target: "es2020",
+                    transform: { useDefineForClassFields: false },
+                },
+                module: { type: "commonjs" },
             },
         ],
     },

@@ -52,6 +52,8 @@
         "source-map": "^0.7.3"
     },
     "devDependencies": {
+        "@swc/core": "^1.16.32",
+        "@swc/jest": "^0.2.39",
         "@types/fs-extra": "^8.1.0",
         "@types/glob": "^7.2.0",
         "@types/jest": "^27.5.2",
@@ -67,7 +69,6 @@
         "lua-types": "^2.14.1",
         "lua-wasm-bindings": "^0.5.3",
         "prettier": "^2.8.8",
-        "ts-jest": "^29.4.9",
         "ts-node": "^10.9.2",
         "typescript": "6.0.2",
         "typescript-eslint": "^8.58.0"
