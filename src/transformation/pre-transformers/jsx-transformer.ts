@@ -24,17 +24,6 @@ function decodeJsxEntities(text: string): string {
 import * as ts from "../../ts";
 import { CompilerOptions } from "../../CompilerOptions";
 
-function setSyntheticParents(node: ts.Node, parent: ts.Node | undefined): void {
-    if (!ts.isRemoteNode(node)) {
-        (node as { parent: ts.Node | undefined }).parent = parent;
-    }
-    node.forEachChild(child => {
-        if (!ts.isRemoteNode(child)) {
-            setSyntheticParents(child, node);
-        }
-    });
-}
-
 function createEntityExpression(name: string): ts.Expression {
     const parts = name.split(".");
     let expr: ts.Expression = ts.factory.createIdentifier(parts[0]);
@@ -149,7 +138,7 @@ export function transformJsxSourceFile(sourceFile: ts.SourceFile, options: Compi
                 ...children,
             ]);
             ts.setOriginalNode(call, node);
-            setSyntheticParents(call, node.parent);
+            ts.linkSyntheticParents(call, node.parent);
             return call;
         }
         if (ts.isJsxSelfClosingElement(node)) {
@@ -157,7 +146,7 @@ export function transformJsxSourceFile(sourceFile: ts.SourceFile, options: Compi
             const props = transformJsxAttributes(node.attributes, visit);
             const call = ts.factory.createCallExpression(createEntityExpression(factoryName), undefined, [tag, props]);
             ts.setOriginalNode(call, node);
-            setSyntheticParents(call, node.parent);
+            ts.linkSyntheticParents(call, node.parent);
             return call;
         }
         if (ts.isJsxFragment(node)) {
@@ -168,7 +157,7 @@ export function transformJsxSourceFile(sourceFile: ts.SourceFile, options: Compi
                 ...children,
             ]);
             ts.setOriginalNode(call, node);
-            setSyntheticParents(call, node.parent);
+            ts.linkSyntheticParents(call, node.parent);
             return call;
         }
         return ts.visitEachChild(node, visit);

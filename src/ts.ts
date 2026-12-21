@@ -116,7 +116,6 @@ export {
     createProgram,
     disposeProgram,
     ExitStatus,
-    getApiLifecycleState,
     getCommonSourceDirectory,
     getContextualTypeForObjectLiteralElement,
     getDecorators,
@@ -150,7 +149,7 @@ export {
     isVirtualProgram,
 } from "./ts-api";
 
-export type { ApiLifecycleState, EmitResolver, System, WriteFileCallback } from "./ts-api";
+export type { EmitResolver, System, WriteFileCallback } from "./ts-api";
 
 export const factory = {
     ...ast.factory,
@@ -245,25 +244,18 @@ export const factory = {
 export function parseCommandLine(commandLine: readonly string[]): sync.ParsedCommandLine {
     const parsed = api.getSharedApi().parseCommandLine(commandLine);
     const cwdPrefix = process.cwd().replace(/\\/g, "/") + "/";
+    // Give back the cwd-relative path when the user typed it that way.
+    const asTyped = (p: string): string => {
+        const norm = p.replace(/\\/g, "/");
+        const rel = norm.slice(cwdPrefix.length);
+        return norm.startsWith(cwdPrefix) && commandLine.includes(rel) ? rel : p;
+    };
     const options: Record<string, unknown> = { ...parsed.options };
-    if (typeof options.project === "string") {
-        const normProj = options.project.replace(/\\/g, "/");
-        if (normProj.startsWith(cwdPrefix)) {
-            const rel = normProj.slice(cwdPrefix.length);
-            if (commandLine.includes(rel)) options.project = rel;
-        }
-    }
+    if (typeof options.project === "string") options.project = asTyped(options.project);
     return {
         ...parsed,
         options,
-        fileNames: parsed.fileNames.map(f => {
-            const norm = f.replace(/\\/g, "/");
-            if (norm.startsWith(cwdPrefix)) {
-                const rel = norm.slice(cwdPrefix.length);
-                if (commandLine.includes(rel)) return rel as sync.RootedFilePath;
-            }
-            return f;
-        }),
+        fileNames: parsed.fileNames.map(f => asTyped(f) as sync.RootedFilePath),
     };
 }
 

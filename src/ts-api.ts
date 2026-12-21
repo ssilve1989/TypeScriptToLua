@@ -8,6 +8,7 @@ import {
     DiagnosticCategory,
     IndexKind,
     JsxEmit,
+    isRemoteNode,
     isTypeReference,
     Program,
     RawCompilerOptions,
@@ -90,9 +91,6 @@ export const sys: System = {
     },
 };
 
-export type ApiLifecycleState = "idle" | "open" | "closed";
-
-let apiState: ApiLifecycleState = "idle";
 let sharedApi: API | undefined;
 let exitHookRegistered = false;
 const ownedSnapshots = new WeakMap<Program, Snapshot>();
@@ -108,14 +106,9 @@ export function isVirtualProgram(program: Program): boolean {
     return (program as any)[virtualProgramMark] === true;
 }
 
-export function getApiLifecycleState(): ApiLifecycleState {
-    return apiState;
-}
-
 export function getSharedApi(): API {
     if (!sharedApi) {
         sharedApi = new API({ cwd: process.cwd() });
-        apiState = "open";
         if (!exitHookRegistered) {
             exitHookRegistered = true;
             process.once("exit", closeSharedApi);
@@ -128,7 +121,6 @@ export function closeSharedApi(): void {
     if (sharedApi) {
         const api = sharedApi;
         sharedApi = undefined;
-        apiState = "closed";
         try {
             api.close();
         } catch {
@@ -211,10 +203,12 @@ export function createProgram(
             : undefined
     );
     attachCustomCompilerOptions(program, cleanedOptions);
+    let commonSourceDirectory: string | undefined;
     Object.defineProperty(program, "getCommonSourceDirectory", {
         configurable: true,
         writable: true,
-        value: () => computeCommonSourceDirectory(program),
+        // The program does not change, so compute this once.
+        value: () => (commonSourceDirectory ??= computeCommonSourceDirectory(program)),
     });
     if (configFilePath) {
         setProgramConfigPath(program, configFilePath);
@@ -245,16 +239,12 @@ export function getCommonSourceDirectory(program: Program): string {
 }
 
 function computeCommonSourceDirectory(program: Program): string {
-    const files = program
-        .getSourceFileNames()
-        .map(name => program.getSourceFile(name))
-        .filter(
-            (sf): sf is ast.SourceFile =>
-                sf !== undefined &&
-                !sf.isDeclarationFile &&
-                !program.isSourceFileFromExternalLibrary(sf) &&
-                !program.isSourceFileDefaultLibrary(sf)
-        );
+    const files = getProgramSourceFiles(program).filter(
+        sf =>
+            !sf.isDeclarationFile &&
+            !program.isSourceFileFromExternalLibrary(sf) &&
+            !program.isSourceFileDefaultLibrary(sf)
+    );
     if (files.length === 0) {
         return program.getCurrentDirectory();
     }
@@ -350,23 +340,9 @@ export function createDiagnostic(init: {
         text: init.messageText,
     };
     if (init.file && init.start !== undefined) {
-        const text = init.file.text ?? "";
-        const getLC = (p: number) => {
-            let line = 0;
-            let lastNl = -1;
-            const limit = Math.min(p, text.length);
-            for (let i = 0; i < limit; i++) {
-                if (text.charCodeAt(i) === 10) {
-                    line++;
-                    lastNl = i;
-                }
-            }
-            return { line, character: limit - lastNl - 1 };
-        };
-        const startPos = getLC(pos);
-        const endPos = getLC(end);
-        diag.startPosition = { line: startPos.line, character: startPos.character };
-        diag.endPosition = { line: endPos.line, character: endPos.character };
+        const sf = (ast.getOriginalNode(init.file) ?? init.file) as ast.SourceFile;
+        diag.startPosition = sf.getLineAndCharacterOfPosition(pos);
+        diag.endPosition = sf.getLineAndCharacterOfPosition(end);
     }
     return diag;
 }
@@ -432,16 +408,9 @@ function symbolHasValue(checker: Checker, symbol: Symbol | undefined): boolean {
     return false;
 }
 
-function collectImportBindings(sourceFile: ast.SourceFile): Map<string, Set<number>> {
-    const bindings = new Map<string, Set<number>>();
-    const add = (name: ast.Identifier) => {
-        let set = bindings.get(name.text);
-        if (!set) {
-            set = new Set();
-            bindings.set(name.text, set);
-        }
-        set.add(name.pos);
-    };
+function collectImportBindings(sourceFile: ast.SourceFile): Set<string> {
+    const bindings = new Set<string>();
+    const add = (name: ast.Identifier) => bindings.add(name.text);
     for (const stmt of sourceFile.statements) {
         if (ast.isImportDeclaration(stmt) && stmt.importClause && !isImportClauseTypeOnly(stmt.importClause)) {
             if (stmt.importClause.name) add(stmt.importClause.name);
@@ -714,11 +683,6 @@ function isAstNode(value: unknown): value is ast.Node {
     );
 }
 
-function isRemoteNode(node: ast.Node): boolean {
-    const ctorName = (node as { constructor?: { name?: string } }).constructor?.name;
-    return typeof ctorName === "string" && ctorName.startsWith("Remote");
-}
-
 function resolveRemoteNode(node: ast.Node): ast.Node | undefined {
     if (isRemoteNode(node)) return node;
     const orig = ast.getOriginalNode(node);
@@ -741,11 +705,15 @@ export function linkSyntheticParents(node: ast.Node, parent?: ast.Node): void {
 }
 
 export function wrapChecker(checker: Checker): Checker {
+    const wrapped = new Map<PropertyKey, (...args: unknown[]) => unknown>();
+    let anyType: Type | undefined;
     return new Proxy(checker, {
         get(target, prop) {
             const val = Reflect.get(target, prop, target);
             if (typeof val !== "function") return val;
-            return (...args: unknown[]) => {
+            const cached = wrapped.get(prop);
+            if (cached) return cached;
+            const fn = (...args: unknown[]) => {
                 let hasSyntheticWithoutRemote = false;
                 const mappedArgs = args.map(arg => {
                     if (!isAstNode(arg)) return arg;
@@ -766,7 +734,7 @@ export function wrapChecker(checker: Checker): Checker {
                         prop === "getContextualType" ||
                         prop === "getTypeFromTypeNode"
                     ) {
-                        return target.getAnyType();
+                        return (anyType ??= target.getAnyType());
                     }
                     if (
                         prop === "getSymbolAtLocation" ||
@@ -782,6 +750,8 @@ export function wrapChecker(checker: Checker): Checker {
                 }
                 return val.apply(target, mappedArgs);
             };
+            wrapped.set(prop, fn);
+            return fn;
         },
     });
 }
