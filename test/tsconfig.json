@@ -5,8 +5,7 @@
         "types": ["node", "vitest/globals"],
         "experimentalDecorators": true,
         "module": "preserve",
-        "moduleResolution": "bundler",
-        "baseUrl": "."
+        "moduleResolution": "bundler"
     },
     "include": [".", "../src"],
     "exclude": [

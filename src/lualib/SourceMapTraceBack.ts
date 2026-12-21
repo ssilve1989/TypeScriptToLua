@@ -18,6 +18,7 @@ export function __TS__SourceMapTraceBack(this: void, fileName: string, sourceMap
 
     if (globalThis.__TS__originalTraceback === undefined) {
         const originalTraceback = debug.traceback;
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- the Lua 5.0 build needs it
         globalThis.__TS__originalTraceback = originalTraceback as typeof __TS__originalTraceback;
         debug.traceback = ((thread?: LuaThread, message?: string, level?: number) => {
             let trace: string;
