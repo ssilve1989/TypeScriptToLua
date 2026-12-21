@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { transformBuiltinCallExpression } from "../builtins";
 import { FunctionVisitor, TransformationContext } from "../context";
@@ -22,13 +22,14 @@ export function validateArguments(
     params: readonly ts.Expression[],
     signature?: ts.Signature
 ) {
-    if (!signature || signature.parameters.length < params.length) {
+    if (!signature || signature.getParameters().length < params.length) {
         return;
     }
     for (const [index, param] of params.entries()) {
-        const signatureParameter = signature.parameters[index];
-        if (signatureParameter.valueDeclaration !== undefined) {
-            const signatureType = context.checker.getTypeAtLocation(signatureParameter.valueDeclaration);
+        const signatureParameter = signature.getParameters()[index];
+        const paramDecl = ts.getSymbolValueDeclaration(signatureParameter);
+        if (paramDecl !== undefined) {
+            const signatureType = context.checker.getTypeAtLocation(paramDecl);
             const paramType = context.checker.getTypeAtLocation(param);
             validateAssignment(context, param, paramType, signatureType, signatureParameter.name);
         }

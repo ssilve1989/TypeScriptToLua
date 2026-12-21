@@ -1,6 +1,6 @@
 import * as path from "path";
 import * as resolve from "enhanced-resolve";
-import * as ts from "typescript";
+import * as ts from "../ts";
 import * as fs from "fs";
 import { EmitHost, ProcessedFile } from "./utils";
 import { SourceNode } from "source-map";
@@ -214,7 +214,10 @@ class ResolutionContext {
             // When baseUrl is not set, resolve paths relative to the tsconfig directory (TS 6.0+ behavior)
             const pathsBase =
                 this.options.baseUrl ??
-                (this.options.configFilePath ? path.dirname(this.options.configFilePath) : undefined);
+                (this.options as { pathsBasePath?: string }).pathsBasePath ??
+                (this.options.configFilePath
+                    ? path.dirname(this.options.configFilePath)
+                    : getProjectRoot(this.program));
             if (pathsBase) {
                 const fileFromPaths = this.tryGetModuleNameFromPaths(dependencyPath, this.options.paths, pathsBase);
                 if (fileFromPaths) return fileFromPaths;
@@ -377,7 +380,7 @@ function shouldIncludeDependency(resolvedDependency: string, program: ts.Program
 }
 
 function isBuildModeLibrary(program: ts.Program) {
-    return program.getCompilerOptions().buildMode === BuildMode.Library;
+    return (program.getCompilerOptions() as CompilerOptions).buildMode === BuildMode.Library;
 }
 
 function replaceRequireInCode(

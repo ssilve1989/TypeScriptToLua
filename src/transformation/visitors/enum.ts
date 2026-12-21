@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { FunctionVisitor, TransformationContext } from "../context";
 import { AnnotationKind, getTypeAnnotations } from "../utils/annotations";
@@ -50,12 +50,9 @@ export const transformEnumDeclaration: FunctionVisitor<ts.EnumDeclaration> = (no
         } else if (member.initializer) {
             if (ts.isIdentifier(member.initializer)) {
                 const symbol = context.checker.getSymbolAtLocation(member.initializer);
-                if (
-                    symbol?.valueDeclaration &&
-                    ts.isEnumMember(symbol.valueDeclaration) &&
-                    symbol.valueDeclaration.parent === node
-                ) {
-                    const otherMemberName = transformPropertyName(context, symbol.valueDeclaration.name);
+                const valueDecl = ts.getSymbolValueDeclaration(symbol);
+                if (valueDecl && ts.isEnumMember(valueDecl) && valueDecl.parent === node) {
+                    const otherMemberName = transformPropertyName(context, valueDecl.name);
                     valueExpression = lua.createTableIndexExpression(enumReference, otherMemberName);
                 }
             }

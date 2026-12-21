@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import { TransformationContext } from "../../context";
 
 export * from "./nodes";
@@ -14,15 +14,16 @@ export function hasExportEquals(sourceFile: ts.SourceFile): boolean {
  * Search up until finding a node satisfying the callback
  */
 export function findFirstNodeAbove<T extends ts.Node>(node: ts.Node, callback: (n: ts.Node) => n is T): T | undefined {
-    // Synthetic nodes (created by pre-transformers like usingTransformer) may have an unset .parent.
-    // Fall back to ts.getOriginalNode so we can still walk the source-parsed parent chain.
-    let current = ts.getOriginalNode(node);
-    while (current.parent) {
-        if (callback(current.parent)) {
-            return current.parent;
-        } else {
-            current = ts.getOriginalNode(current.parent);
+    let current: ts.Node | undefined = node;
+    while (current) {
+        const parent: ts.Node | undefined = current.parent ?? ts.getOriginalNode(current)?.parent;
+        if (!parent) {
+            return undefined;
         }
+        if (callback(parent)) {
+            return parent;
+        }
+        current = parent;
     }
 }
 
@@ -40,7 +41,7 @@ export function expressionResultIsUsed(node: ts.Expression): boolean {
 
 export function getFirstDeclarationInFile(symbol: ts.Symbol, sourceFile: ts.SourceFile): ts.Declaration | undefined {
     const originalSourceFile = ts.getParseTreeNode(sourceFile) ?? sourceFile;
-    const declarations = (symbol.getDeclarations() ?? []).filter(d => d.getSourceFile() === originalSourceFile);
+    const declarations = (ts.getSymbolDeclarations(symbol) ?? []).filter(d => d.getSourceFile() === originalSourceFile);
 
     return declarations.length > 0 ? declarations.reduce((p, c) => (p.pos < c.pos ? p : c)) : undefined;
 }
@@ -66,7 +67,7 @@ export function isStandardLibraryType(
     }
 
     // Assume to be lib function if no valueDeclaration exists
-    const declaration = symbol.valueDeclaration;
+    const declaration = ts.getSymbolValueDeclaration(symbol);
     if (!declaration) {
         return true;
     }
@@ -79,7 +80,8 @@ export function hasStandardLibrarySignature(
     callExpression: ts.CallExpression
 ): boolean {
     const signature = context.checker.getResolvedSignature(callExpression);
-    return signature?.declaration ? isStandardLibraryDeclaration(context, signature.declaration) : false;
+    const decl = ts.getSignatureDeclaration(signature);
+    return decl ? isStandardLibraryDeclaration(context, decl) : false;
 }
 
 export function inferAssignedType(context: TransformationContext, expression: ts.Expression): ts.Type {
@@ -87,7 +89,7 @@ export function inferAssignedType(context: TransformationContext, expression: ts
 }
 
 export function getAllCallSignatures(type: ts.Type): readonly ts.Signature[] {
-    return type.isUnion() ? type.types.flatMap(getAllCallSignatures) : type.getCallSignatures();
+    return type.isUnionType() ? type.getTypes().flatMap(getAllCallSignatures) : type.getCallSignatures();
 }
 
 // Returns true for expressions that may have effects when evaluated
@@ -100,7 +102,8 @@ export function getFunctionTypeForCall(context: TransformationContext, node: ts.
     if (!signature?.declaration) {
         return;
     }
-    const typeDeclaration = findFirstNodeAbove(signature.declaration, ts.isTypeAliasDeclaration);
+    const sigDecl = ts.getSignatureDeclaration(signature);
+    const typeDeclaration = sigDecl ? findFirstNodeAbove(sigDecl, ts.isTypeAliasDeclaration) : undefined;
     if (!typeDeclaration) {
         return;
     }
@@ -116,10 +119,9 @@ export function isConstIdentifier(context: TransformationContext, node: ts.Node)
         return false;
     }
     const symbol = context.checker.getSymbolAtLocation(identifier);
-    if (!symbol?.declarations) {
+    const decls = ts.getSymbolDeclarations(symbol);
+    if (decls.length === 0) {
         return false;
     }
-    return symbol.declarations.some(
-        d => ts.isVariableDeclarationList(d.parent) && (d.parent.flags & ts.NodeFlags.Const) !== 0
-    );
+    return decls.some(d => ts.isVariableDeclarationList(d.parent) && (d.parent.flags & ts.NodeFlags.Const) !== 0);
 }

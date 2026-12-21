@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../ts";
 import { BuildMode, CompilerOptions, LuaLibImportKind, LuaTarget } from "../CompilerOptions";
 import * as cliDiagnostics from "./diagnostics";
 
@@ -107,22 +107,24 @@ export const optionDeclarations: CommandLineOption[] = [
 ];
 
 export function updateParsedConfigFile(parsedConfigFile: ts.ParsedCommandLine): ParsedCommandLine {
+    const raw = (parsedConfigFile.raw ?? {}) as Record<string, any>;
+    const options = parsedConfigFile.options as CompilerOptions;
     let hasRootLevelOptions = false;
-    for (const [name, rawValue] of Object.entries(parsedConfigFile.raw)) {
+    for (const [name, rawValue] of Object.entries(raw)) {
         const option = optionDeclarations.find(option => option.name === name);
         if (!option) continue;
 
-        if (parsedConfigFile.raw.tstl === undefined) parsedConfigFile.raw.tstl = {};
-        parsedConfigFile.raw.tstl[name] = rawValue;
+        if (raw.tstl === undefined) raw.tstl = {};
+        raw.tstl[name] = rawValue;
         hasRootLevelOptions = true;
     }
 
-    if (parsedConfigFile.raw.tstl) {
+    if (raw.tstl) {
         if (hasRootLevelOptions) {
-            parsedConfigFile.errors.push(cliDiagnostics.tstlOptionsAreMovingToTheTstlObject(parsedConfigFile.raw.tstl));
+            parsedConfigFile.errors.push(cliDiagnostics.tstlOptionsAreMovingToTheTstlObject(raw.tstl));
         }
 
-        for (const [name, rawValue] of Object.entries(parsedConfigFile.raw.tstl)) {
+        for (const [name, rawValue] of Object.entries(raw.tstl)) {
             const option = optionDeclarations.find(option => option.name === name);
             if (!option) {
                 parsedConfigFile.errors.push(cliDiagnostics.unknownCompilerOption(name));
@@ -131,11 +133,11 @@ export function updateParsedConfigFile(parsedConfigFile: ts.ParsedCommandLine): 
 
             const { error, value } = readValue(option, rawValue, OptionSource.TsConfig);
             if (error) parsedConfigFile.errors.push(error);
-            if (parsedConfigFile.options[name] === undefined) parsedConfigFile.options[name] = value;
+            if (options[name] === undefined) options[name] = value;
         }
     }
 
-    return parsedConfigFile;
+    return parsedConfigFile as ParsedCommandLine;
 }
 
 export function parseCommandLine(args: string[]): ParsedCommandLine {
@@ -162,12 +164,12 @@ function updateParsedCommandLine(parsedCommandLine: ts.ParsedCommandLine, args: 
             parsedCommandLine.errors = parsedCommandLine.errors.filter(
                 // TS5023: Unknown compiler option '{0}'.
                 // TS5025: Unknown compiler option '{0}'. Did you mean '{1}'?
-                e => !((e.code === 5023 || e.code === 5025) && String(e.messageText).includes(`'${args[i]}'.`))
+                e => !((e.code === 5023 || e.code === 5025) && String(e.text).includes(`'${args[i]}'.`))
             );
 
             const { error, value, consumed } = readCommandLineArgument(option, args[i + 1]);
             if (error) parsedCommandLine.errors.push(error);
-            parsedCommandLine.options[option.name] = value;
+            (parsedCommandLine.options as CompilerOptions)[option.name] = value;
             if (consumed) {
                 // Values of custom options are parsed as a file name, exclude them
                 parsedCommandLine.fileNames = parsedCommandLine.fileNames.filter(f => f !== args[i + 1]);
@@ -176,7 +178,7 @@ function updateParsedCommandLine(parsedCommandLine: ts.ParsedCommandLine, args: 
         }
     }
 
-    return parsedCommandLine;
+    return parsedCommandLine as ParsedCommandLine;
 }
 
 interface CommandLineArgument extends ReadValueResult {

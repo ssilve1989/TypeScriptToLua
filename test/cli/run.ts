@@ -3,13 +3,13 @@ import * as path from "path";
 
 vi.setConfig({ testTimeout: 30000 });
 
-const cliPath = path.join(__dirname, "../../src/tstl.ts");
+const cliPath = path.join(__dirname, "../../dist/tstl.js");
 
 const defaultArgs = ["--skipLibCheck", "--types", "node"];
 export function forkCli(args: string[]): ChildProcess {
     return fork(cliPath, [...defaultArgs, ...args], {
         stdio: "pipe",
-        execArgv: ["--require", "ts-node/register/transpile-only"],
+        execArgv: [],
     });
 }
 

@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { FunctionVisitor, Visitors } from "../context";
 import { transformElementAccessExpression, transformPropertyAccessExpression, transformQualifiedName } from "./access";
 import { transformBinaryExpression } from "./binary-expression";

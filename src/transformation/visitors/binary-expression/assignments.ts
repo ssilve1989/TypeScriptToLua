@@ -1,12 +1,12 @@
-import * as ts from "typescript";
-import { SyntaxKind } from "typescript";
+import * as ts from "../../../ts";
+import { SyntaxKind } from "../../../ts";
 import * as lua from "../../../LuaAST";
 import { TransformationContext } from "../../context";
 import { validateAssignment } from "../../utils/assignment-validation";
 import { createExportedIdentifier, getDependenciesOfSymbol, isSymbolExported } from "../../utils/export";
 import { createBoundedUnpackCall, wrapInTable } from "../../utils/lua-ast";
 import { LuaLibFeature, transformLuaLibFunction } from "../../utils/lualib";
-import { isArrayType, isDestructuringAssignment } from "../../utils/typescript";
+import { isArrayType } from "../../utils/typescript";
 import { isArrayLength, transformDestructuringAssignment } from "./destructuring-assignments";
 import { isMultiReturnCall } from "../language-extensions/multi";
 import { cannotAssignToNodeOfKind, notAllowedOptionalAssignment } from "../../utils/diagnostics";
@@ -177,8 +177,11 @@ export function transformAssignmentExpression(
         );
     }
 
-    if (isDestructuringAssignment(expression)) {
-        const { statements, result } = transformDestructuredAssignmentExpression(context, expression);
+    if (ts.isObjectLiteralExpression(expression.left) || ts.isArrayLiteralExpression(expression.left)) {
+        const { statements, result } = transformDestructuredAssignmentExpression(
+            context,
+            expression as ts.DestructuringAssignment
+        );
         context.addPrecedingStatements(statements);
         return result;
     }
@@ -242,8 +245,8 @@ export function transformAssignmentStatement(
     const leftType = context.checker.getTypeAtLocation(expression.left);
     validateAssignment(context, expression.right, rightType, leftType);
 
-    if (isDestructuringAssignment(expression)) {
-        if (canBeTransformedToLuaAssignmentStatement(context, expression)) {
+    if (ts.isObjectLiteralExpression(expression.left) || ts.isArrayLiteralExpression(expression.left)) {
+        if (canBeTransformedToLuaAssignmentStatement(context, expression as ts.DestructuringAssignment)) {
             const rightType = context.checker.getTypeAtLocation(expression.right);
             let right: lua.Expression | lua.Expression[];
 
@@ -252,11 +255,17 @@ export function transformAssignmentStatement(
             } else {
                 right = context.transformExpression(expression.right);
                 if (!isMultiReturnCall(context, expression.right) && isArrayType(context, rightType)) {
-                    right = createBoundedUnpackCall(context, right, expression.left.elements.length, expression.right);
+                    right = createBoundedUnpackCall(
+                        context,
+                        right,
+                        (expression.left as ts.ArrayLiteralExpression).elements.length,
+                        expression.right
+                    );
                 }
             }
 
-            const left = expression.left.elements.map(e => transformAssignmentLeftHandSideExpression(context, e));
+            const leftArray = expression.left as ts.ArrayLiteralExpression;
+            const left = leftArray.elements.map(e => transformAssignmentLeftHandSideExpression(context, e));
 
             return [lua.createAssignmentStatement(left, right, expression)];
         }

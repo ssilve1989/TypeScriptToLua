@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import * as lua from "../../../LuaAST";
 import { FunctionVisitor } from "../../context";
 import { AnnotationKind, getTypeAnnotations } from "../../utils/annotations";
@@ -21,7 +21,7 @@ export const transformNewExpression: FunctionVisitor<ts.NewExpression> = (node, 
         } else {
             // More than one argument, check if items constructor
             const signature = context.checker.getResolvedSignature(node);
-            const signatureDeclaration = signature?.getDeclaration();
+            const signatureDeclaration = ts.getSignatureDeclaration(signature);
             if (
                 signatureDeclaration?.parameters.length === 1 &&
                 signatureDeclaration.parameters[0].dotDotDotToken === undefined

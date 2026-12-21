@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import { TransformationContext } from "../../context";
 
 export function typeAlwaysHasSomeOfFlags(context: TransformationContext, type: ts.Type, flags: ts.TypeFlags): boolean {
@@ -11,12 +11,12 @@ export function typeAlwaysHasSomeOfFlags(context: TransformationContext, type: t
         return true;
     }
 
-    if (type.isUnion()) {
-        return type.types.every(t => typeAlwaysHasSomeOfFlags(context, t, flags));
+    if (type.isUnionType()) {
+        return type.getTypes().every(t => typeAlwaysHasSomeOfFlags(context, t, flags));
     }
 
-    if (type.isIntersection()) {
-        return type.types.some(t => typeAlwaysHasSomeOfFlags(context, t, flags));
+    if (type.isIntersectionType()) {
+        return type.getTypes().some(t => typeAlwaysHasSomeOfFlags(context, t, flags));
     }
 
     return false;
@@ -35,12 +35,12 @@ export function typeCanHaveSomeOfFlags(context: TransformationContext, type: ts.
         return true;
     }
 
-    if (type.isUnion()) {
-        return type.types.some(t => typeCanHaveSomeOfFlags(context, t, flags));
+    if (type.isUnionType()) {
+        return type.getTypes().some(t => typeCanHaveSomeOfFlags(context, t, flags));
     }
 
-    if (type.isIntersection()) {
-        return type.types.some(t => typeCanHaveSomeOfFlags(context, t, flags));
+    if (type.isIntersectionType()) {
+        return type.getTypes().some(t => typeCanHaveSomeOfFlags(context, t, flags));
     }
 
     return false;
@@ -57,8 +57,8 @@ export function isNumberType(context: TransformationContext, type: ts.Type): boo
 function isExplicitArrayType(context: TransformationContext, type: ts.Type): boolean {
     if (context.checker.isArrayType(type) || context.checker.isTupleType(type)) return true;
 
-    if (type.isUnionOrIntersection()) {
-        if (type.types.some(t => isExplicitArrayType(context, t))) {
+    if (type.isUnionType() || type.isIntersectionType()) {
+        if (type.getTypes().some(t => isExplicitArrayType(context, t))) {
             return true;
         }
     }
@@ -70,7 +70,7 @@ function isExplicitArrayType(context: TransformationContext, type: ts.Type): boo
         }
     }
 
-    if (type.symbol) {
+    if (type.getSymbol()) {
         const baseConstraint = context.checker.getBaseConstraintOfType(type);
         if (baseConstraint && baseConstraint !== type) {
             return isExplicitArrayType(context, baseConstraint);
@@ -82,15 +82,15 @@ function isExplicitArrayType(context: TransformationContext, type: ts.Type): boo
 
 function isAlwaysExplicitArrayType(context: TransformationContext, type: ts.Type): boolean {
     if (context.checker.isArrayType(type) || context.checker.isTupleType(type)) return true;
-    if (type.symbol) {
+    if (type.getSymbol()) {
         const baseConstraint = context.checker.getBaseConstraintOfType(type);
         if (baseConstraint && baseConstraint !== type) {
             return isAlwaysExplicitArrayType(context, baseConstraint);
         }
     }
 
-    if (type.isUnionOrIntersection()) {
-        return type.types.every(t => isAlwaysExplicitArrayType(context, t));
+    if (type.isUnionType() || type.isIntersectionType()) {
+        return type.getTypes().every(t => isAlwaysExplicitArrayType(context, t));
     }
 
     return false;
@@ -108,8 +108,8 @@ export function forTypeOrAnySupertype(
         return true;
     }
 
-    if (!type.isClassOrInterface() && type.symbol) {
-        type = context.checker.getDeclaredTypeOfSymbol(type.symbol);
+    if (!type.isClassOrInterface() && type.getSymbol()) {
+        type = context.checker.getDeclaredTypeOfSymbol(type.getSymbol()!);
     }
 
     const baseTypes = type.getBaseTypes();
@@ -131,7 +131,7 @@ export function isFunctionType(type: ts.Type): boolean {
 
 export function canBeFalsy(context: TransformationContext, type: ts.Type): boolean {
     const strictNullChecks = context.options.strict === true || context.options.strictNullChecks === true;
-    if (!strictNullChecks && !type.isLiteral()) return true;
+    if (!strictNullChecks && !type.isLiteralType()) return true;
     const falsyFlags =
         ts.TypeFlags.Boolean |
         ts.TypeFlags.BooleanLiteral |

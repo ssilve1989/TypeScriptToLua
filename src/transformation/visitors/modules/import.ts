@@ -1,5 +1,5 @@
 import * as path from "path";
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import * as lua from "../../../LuaAST";
 import { createStaticPromiseFunctionAccessor } from "../../builtins/promise";
 import { FunctionVisitor, TransformationContext } from "../../context";
@@ -87,7 +87,7 @@ export const transformImportDeclaration: FunctionVisitor<ts.ImportDeclaration> =
     }
 
     // import type { a } from "./module";
-    if (statement.importClause.isTypeOnly) {
+    if (ts.isImportClauseTypeOnly(statement.importClause)) {
         return undefined;
     }
 

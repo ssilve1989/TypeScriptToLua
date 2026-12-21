@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../src/ts";
 import * as tstl from "../../src";
 
 describe("command line", () => {
@@ -9,7 +9,7 @@ describe("command line", () => {
     });
 
     test("should support standard typescript options", () => {
-        const commandLine = "main.ts --project tsconfig.json --noHeader -t es3 -lt 5.3";
+        const commandLine = "main.ts --project tsconfig.json --noHeader -t es2015 -lt 5.3";
         const result = tstl.parseCommandLine(commandLine.split(" "));
 
         expect(result.errors).not.toHaveDiagnostics();
@@ -17,7 +17,7 @@ describe("command line", () => {
         expect(result.options).toEqual({
             project: "tsconfig.json",
             noHeader: true,
-            target: ts.ScriptTarget.ES3,
+            target: ts.ScriptTarget.ES2015,
             luaTarget: tstl.LuaTarget.Lua53,
         });
     });

@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { assert, assertNever } from "../../utils";
 import { FunctionVisitor, TransformationContext } from "../context";
@@ -23,12 +23,15 @@ export function transformArrayBindingElement(
     } else if (ts.isIdentifier(name)) {
         return transformIdentifier(context, name);
     } else if (ts.isBindingElement(name)) {
-        if (ts.isIdentifier(name.name)) {
-            return transformIdentifier(context, name.name);
+        const bindingName = name.name;
+        if (!bindingName) {
+            return lua.createAnonymousIdentifier(name);
+        }
+        if (ts.isIdentifier(bindingName)) {
+            return transformIdentifier(context, bindingName);
         } else {
-            // ts.isBindingPattern(name.name)
-            const tempName = context.createTempNameForNode(name.name);
-            context.addPrecedingStatements(transformBindingPattern(context, name.name, tempName));
+            const tempName = context.createTempNameForNode(bindingName);
+            context.addPrecedingStatements(transformBindingPattern(context, bindingName, tempName));
             return tempName;
         }
     } else {
@@ -45,9 +48,10 @@ export function transformBindingPattern(
     const result: lua.Statement[] = [];
 
     for (const [index, element] of pattern.elements.entries()) {
-        if (ts.isOmittedExpression(element)) continue;
+        if (ts.isOmittedExpression(element) || !element.name) continue;
+        const elemName = element.name;
 
-        if (ts.isArrayBindingPattern(element.name) || ts.isObjectBindingPattern(element.name)) {
+        if (ts.isArrayBindingPattern(elemName) || ts.isObjectBindingPattern(elemName)) {
             // nested binding pattern
             const propertyName = ts.isObjectBindingPattern(pattern)
                 ? element.propertyName
@@ -57,7 +61,7 @@ export function transformBindingPattern(
                 propertyAccessStack.push(propertyName);
             }
 
-            result.push(...transformBindingPattern(context, element.name, table, propertyAccessStack));
+            result.push(...transformBindingPattern(context, elemName, table, propertyAccessStack));
             continue;
         }
 
@@ -68,9 +72,9 @@ export function transformBindingPattern(
         );
 
         // The identifier of the new variable
-        const variableName = transformIdentifier(context, element.name);
+        const variableName = transformIdentifier(context, elemName);
         // The field to extract
-        const elementName = element.propertyName ?? element.name;
+        const elementName = element.propertyName ?? elemName;
         const { precedingStatements, result: propertyName } = transformInPrecedingStatementScope(context, () =>
             transformPropertyName(context, elementName)
         );
@@ -93,7 +97,7 @@ export function transformBindingPattern(
 
                     // const { x } = ...;
                     //         ~
-                    if (ts.isIdentifier(element.name) && !element.propertyName) {
+                    if (element.name && ts.isIdentifier(element.name) && !element.propertyName) {
                         excludedProperties.push(element.name);
                     }
 
@@ -162,7 +166,7 @@ export function transformBindingVariableDeclaration(
 
     // For object, nested or rest bindings fall back to transformBindingPattern
     const isComplexBindingElement = (e: ts.ArrayBindingElement) =>
-        ts.isBindingElement(e) && (!ts.isIdentifier(e.name) || e.dotDotDotToken);
+        ts.isBindingElement(e) && (!e.name || !ts.isIdentifier(e.name) || e.dotDotDotToken);
 
     if (ts.isObjectBindingPattern(bindingPattern) || bindingPattern.elements.some(isComplexBindingElement)) {
         let table: lua.Expression;
@@ -255,7 +259,7 @@ export function transformVariableDeclaration(
         validateAssignment(context, statement.initializer, initializerType, varType);
     }
 
-    if (ts.isIdentifier(statement.name)) {
+    if (statement.name && ts.isIdentifier(statement.name)) {
         // Find variable identifier
         const identifierName = transformIdentifier(context, statement.name);
         const value = statement.initializer && context.transformExpression(statement.initializer);

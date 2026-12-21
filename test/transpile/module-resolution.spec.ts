@@ -1,7 +1,7 @@
 import * as path from "path";
 import * as tstl from "../../src";
 import * as util from "../util";
-import * as ts from "typescript";
+import * as ts from "../../src/ts";
 import { BuildMode } from "../../src";
 import { normalizeSlashes } from "../../src/utils";
 
@@ -598,7 +598,7 @@ test("module resolution uses baseURL to resolve imported files", () => {
                 return { baz = function() return "baz" end }
             `
         )
-        .setOptions({ baseUrl: "./myproject/mydeps", ignoreDeprecations: "6.0" })
+        .setOptions({ paths: { "*": ["./myproject/mydeps/*"] } })
         .expectToEqual({
             fooResult: "foo",
             barResult: "bar",

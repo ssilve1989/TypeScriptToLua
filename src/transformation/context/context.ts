@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { CompilerOptions, LuaTarget } from "../../CompilerOptions";
 import * as lua from "../../LuaAST";
 import { assert, castArray } from "../../utils";
@@ -25,17 +25,13 @@ export interface EmitResolver {
     isTopLevelValueImportEqualsWithEntityName(node: ts.ImportEqualsDeclaration): boolean;
 }
 
-export interface TypeCheckerWithEmitResolver extends ts.TypeChecker {
-    getEmitResolver(sourceFile?: ts.SourceFile, cancellationToken?: ts.CancellationToken): EmitResolver;
-}
-
 export class TransformationContext {
     public readonly diagnostics: ts.Diagnostic[] = [];
-    public readonly checker = this.program.getTypeChecker() as TypeCheckerWithEmitResolver;
+    public readonly checker: ts.Checker = ts.wrapChecker(this.program.getProject().checker);
     public readonly resolver: EmitResolver;
     public readonly precedingStatementsStack: lua.Statement[][] = [];
 
-    public readonly options: CompilerOptions = this.program.getCompilerOptions();
+    public readonly options: CompilerOptions = this.program.getCompilerOptions() as CompilerOptions;
     public readonly luaTarget = this.options.luaTarget ?? LuaTarget.Universal;
     public readonly isModule = ts.isExternalModule(this.sourceFile);
     public readonly isStrict =
@@ -48,7 +44,7 @@ export class TransformationContext {
         // It's required because otherwise `getEmitResolver` won't use cached diagnostics, produced in `emitWorker`
         // and would try to re-analyze the file, which would fail because of replaced nodes.
         const originalSourceFile = ts.getParseTreeNode(sourceFile, ts.isSourceFile) ?? sourceFile;
-        this.resolver = this.checker.getEmitResolver(originalSourceFile);
+        this.resolver = ts.createEmitResolver(program, this.checker, originalSourceFile);
     }
 
     private currentNodeVisitors: ReadonlyArray<FunctionVisitor<ts.Node>> = [];

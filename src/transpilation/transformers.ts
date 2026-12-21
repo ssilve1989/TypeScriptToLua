@@ -1,88 +1,13 @@
-import * as ts from "typescript";
-// TODO: Don't depend on CLI?
+import * as ts from "../ts";
 import * as cliDiagnostics from "../cli/diagnostics";
 import { CompilerOptions, TransformerImport } from "../CompilerOptions";
 import * as diagnosticFactories from "./diagnostics";
 import { getConfigDirectory, resolvePlugin } from "./utils";
 
-export function getTransformers(
+export function loadTransformersFromOptions(
     program: ts.Program,
-    diagnostics: ts.Diagnostic[],
-    customTransformers: ts.CustomTransformers,
-    onSourceFile: (sourceFile: ts.SourceFile) => void
-): ts.CustomTransformers {
-    const luaTransformer: ts.TransformerFactory<ts.SourceFile> = () => sourceFile => {
-        onSourceFile(sourceFile);
-        return ts.createSourceFile(sourceFile.fileName, "", ts.ScriptTarget.ESNext);
-    };
-
-    const transformersFromOptions = loadTransformersFromOptions(program, diagnostics);
-
-    const afterDeclarations = [
-        ...(transformersFromOptions.afterDeclarations ?? []),
-        ...(customTransformers.afterDeclarations ?? []),
-    ];
-
-    const options = program.getCompilerOptions() as CompilerOptions;
-    if (options.noImplicitSelf) {
-        afterDeclarations.unshift(noImplicitSelfTransformer);
-    }
-
-    return {
-        afterDeclarations,
-        before: [
-            ...(customTransformers.before ?? []),
-            ...(transformersFromOptions.before ?? []),
-
-            ...(transformersFromOptions.after ?? []),
-            ...(customTransformers.after ?? []),
-            stripParenthesisExpressionsTransformer,
-            luaTransformer,
-        ],
-    };
-}
-
-export const noImplicitSelfTransformer: ts.TransformerFactory<ts.SourceFile | ts.Bundle> = () => node => {
-    const transformSourceFile: ts.Transformer<ts.SourceFile> = node => {
-        const empty = ts.factory.createNotEmittedStatement(undefined!);
-        ts.addSyntheticLeadingComment(empty, ts.SyntaxKind.MultiLineCommentTrivia, "* @noSelfInFile ", true);
-        return ts.factory.updateSourceFile(node, [empty, ...node.statements], node.isDeclarationFile);
-    };
-
-    return ts.isBundle(node)
-        ? ts.factory.updateBundle(node, node.sourceFiles.map(transformSourceFile))
-        : transformSourceFile(node);
-};
-
-export const stripParenthesisExpressionsTransformer: ts.TransformerFactory<ts.SourceFile> = context => sourceFile => {
-    // Remove parenthesis expressions before transforming to Lua, so transpiler is not hindered by extra ParenthesizedExpression nodes
-    function unwrapParentheses(node: ts.Expression) {
-        while (ts.isParenthesizedExpression(node) && !ts.isOptionalChain(node.expression)) {
-            node = node.expression;
-        }
-        return node;
-    }
-    function visit(node: ts.Node): ts.Node {
-        // For now only call expressions strip their expressions of parentheses, there could be more cases where this is required
-        if (ts.isCallExpression(node)) {
-            return ts.factory.updateCallExpression(
-                node,
-                unwrapParentheses(node.expression),
-                node.typeArguments,
-                node.arguments
-            );
-        } else if (ts.isVoidExpression(node)) {
-            return ts.factory.updateVoidExpression(node, unwrapParentheses(node.expression));
-        } else if (ts.isDeleteExpression(node)) {
-            return ts.factory.updateDeleteExpression(node, unwrapParentheses(node.expression));
-        }
-
-        return ts.visitEachChild(node, visit, context);
-    }
-    return ts.visitEachChild(sourceFile, visit, context);
-};
-
-function loadTransformersFromOptions(program: ts.Program, diagnostics: ts.Diagnostic[]): ts.CustomTransformers {
+    diagnostics: ts.Diagnostic[]
+): Required<ts.CustomTransformers> {
     const customTransformers: Required<ts.CustomTransformers> = {
         before: [],
         after: [],
@@ -93,20 +18,21 @@ function loadTransformersFromOptions(program: ts.Program, diagnostics: ts.Diagno
     if (options.plugins) {
         for (const [index, transformerImport] of options.plugins.entries()) {
             if (!("transform" in transformerImport)) continue;
+            const typedImport = transformerImport as TransformerImport;
             const optionName = `compilerOptions.plugins[${index}]`;
 
             const { error: resolveError, result: factory } = resolvePlugin(
                 "transformer",
                 `${optionName}.transform`,
                 getConfigDirectory(options),
-                transformerImport.transform,
-                transformerImport.import
+                typedImport.transform,
+                typedImport.import
             );
 
             if (resolveError) diagnostics.push(resolveError);
             if (factory === undefined) continue;
 
-            const { error: loadError, transformer } = loadTransformer(optionName, program, factory, transformerImport);
+            const { error: loadError, transformer } = loadTransformer(optionName, program, factory, typedImport);
             if (loadError) diagnostics.push(loadError);
             if (transformer === undefined) continue;
 
@@ -123,21 +49,88 @@ function loadTransformersFromOptions(program: ts.Program, diagnostics: ts.Diagno
             }
         }
     }
-    if (options.jsx === ts.JsxEmit.React) {
-        customTransformers.before.push(context => {
-            // if target < ES2017, typescript generates some unnecessary additional transformations in transformJSX.
-            // We can't control the target compiler option, so we override here.
-            const patchedContext: ts.TransformationContext = {
-                ...context,
-                getCompilerOptions: () => ({
-                    ...context.getCompilerOptions(),
-                    target: ts.ScriptTarget.ESNext,
-                }),
-            };
-            return ts.transformJsx(patchedContext);
-        });
-    }
+
     return customTransformers;
+}
+
+export function applyCustomTransformers(
+    sourceFile: ts.SourceFile,
+    program: ts.Program,
+    transformers: readonly (ts.TransformerFactory<ts.SourceFile> | ts.CustomTransformerFactory)[]
+): ts.SourceFile {
+    if (transformers.length === 0) return sourceFile;
+
+    const options = program.getCompilerOptions();
+    const context = {
+        factory: ts.factory,
+        getCompilerOptions: () => options,
+        startLexicalEnvironment() {},
+        suspendLexicalEnvironment() {},
+        resumeLexicalEnvironment() {},
+        endLexicalEnvironment() {
+            return undefined;
+        },
+        hoistFunctionDeclaration() {},
+        hoistVariableDeclaration() {},
+        requestEmitHelper() {},
+        readEmitHelpers() {
+            return undefined;
+        },
+        enableEmitNotification() {},
+        isEmitNotificationEnabled() {
+            return false;
+        },
+        enableSubstitution() {},
+        isSubstitutionEnabled() {
+            return false;
+        },
+        onSubstituteNode(_hint: number, node: ts.Node) {
+            return node;
+        },
+        onEmitNode(_hint: number, node: ts.Node, emitCallback: (hint: number, node: ts.Node) => void) {
+            emitCallback(_hint, node);
+        },
+    } as unknown as ts.TransformationContext;
+
+    let current = sourceFile;
+    for (const factory of transformers) {
+        const result = factory(context);
+        if (typeof result === "function") {
+            current = result(current);
+        } else if (result && typeof result.transformSourceFile === "function") {
+            current = result.transformSourceFile(current);
+        }
+    }
+    if (current !== sourceFile) {
+        ts.linkSyntheticParents(current);
+    }
+    return current;
+}
+
+export function stripParenthesisExpressions(sourceFile: ts.SourceFile): ts.SourceFile {
+    function unwrapParentheses(node: ts.Expression): ts.Expression {
+        while (ts.isParenthesizedExpression(node) && !ts.isOptionalChain(node.expression)) {
+            node = node.expression;
+        }
+        return node;
+    }
+    function visit(node: ts.Node): ts.Node {
+        if (ts.isCallExpression(node)) {
+            return ts.factory.updateCallExpression(
+                node,
+                unwrapParentheses(node.expression),
+                node.typeArguments,
+                node.arguments
+            );
+        } else if (ts.isVoidExpression(node)) {
+            return ts.factory.updateVoidExpression(node, unwrapParentheses(node.expression));
+        } else if (ts.isDeleteExpression(node)) {
+            return ts.factory.updateDeleteExpression(node, unwrapParentheses(node.expression));
+        }
+
+        return ts.visitEachChild(node, visit);
+    }
+    return ts.visitEachChild(sourceFile, visit);
 }
 
 type ProgramTransformerFactory = (program: ts.Program, options: Record<string, any>) => Transformer;
@@ -153,7 +146,7 @@ type Transformer = GroupTransformer | ts.TransformerFactory<ts.SourceFile>;
 interface GroupTransformer {
     before?: ts.TransformerFactory<ts.SourceFile>;
     after?: ts.TransformerFactory<ts.SourceFile>;
-    afterDeclarations?: ts.TransformerFactory<ts.SourceFile | ts.Bundle>;
+    afterDeclarations?: ts.TransformerFactory<ts.SourceFile>;
 }
 
 function loadTransformer(
@@ -165,19 +158,28 @@ function loadTransformer(
     let transformer: Transformer;
     switch (type) {
         case "program":
-            transformer = (factory as ProgramTransformerFactory)(program, extraOptions);
+            const programWithCompat = Object.create(program, {
+                getTypeChecker: { value: () => ts.wrapChecker(program.getProject().checker) },
+            });
+            transformer = (factory as ProgramTransformerFactory)(programWithCompat, extraOptions);
             break;
         case "config":
             transformer = (factory as ConfigTransformerFactory)(extraOptions);
             break;
         case "checker":
-            transformer = (factory as TypeCheckerTransformerFactory)(program.getTypeChecker(), extraOptions);
+            transformer = (factory as TypeCheckerTransformerFactory)(
+                ts.wrapChecker(program.getProject().checker),
+                extraOptions
+            );
             break;
         case "raw":
             transformer = factory as RawTransformerFactory;
             break;
         case "compilerOptions":
-            transformer = (factory as CompilerOptionsTransformerFactory)(program.getCompilerOptions(), extraOptions);
+            transformer = (factory as CompilerOptionsTransformerFactory)(
+                program.getCompilerOptions() as CompilerOptions,
+                extraOptions
+            );
             break;
         default: {
             const optionName = `--${optionPath}.type`;
@@ -201,7 +203,9 @@ function loadTransformer(
         if (after) {
             wrappedTransformer = { after: transformer };
         } else if (afterDeclarations) {
-            wrappedTransformer = { afterDeclarations: transformer as ts.TransformerFactory<ts.SourceFile | ts.Bundle> };
+            wrappedTransformer = {
+                afterDeclarations: transformer as ts.TransformerFactory<ts.SourceFile>,
+            };
         } else {
             wrappedTransformer = { before: transformer };
         }

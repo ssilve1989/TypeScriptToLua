@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
-import * as ts from "typescript";
+import { createFileSystemWithLib } from "typescript/fs";
+import * as ts from "../ts";
 import { parseConfigFileWithSystem } from "../cli/tsconfig";
 import { CompilerOptions } from "../CompilerOptions";
 import { normalizeSlashes } from "../utils";
@@ -19,11 +20,15 @@ export function transpileFiles(
     writeFile?: ts.WriteFileCallback
 ): EmitResult {
     const program = ts.createProgram(rootNames, options);
-    const preEmitDiagnostics = ts.getPreEmitDiagnostics(program);
-    const { diagnostics: transpileDiagnostics, emitSkipped } = new Transpiler().emit({ program, writeFile });
-    const diagnostics = ts.sortAndDeduplicateDiagnostics([...preEmitDiagnostics, ...transpileDiagnostics]);
+    try {
+        const preEmitDiagnostics = ts.getPreEmitDiagnostics(program);
+        const { diagnostics: transpileDiagnostics, emitSkipped } = new Transpiler().emit({ program, writeFile });
+        const diagnostics = ts.sortAndDeduplicateDiagnostics([...preEmitDiagnostics, ...transpileDiagnostics]);
 
-    return { diagnostics: [...diagnostics], emitSkipped };
+        return { diagnostics: [...diagnostics], emitSkipped };
+    } finally {
+        ts.disposeProgram(program);
+    }
 }
 
 export function transpileProject(
@@ -39,51 +44,90 @@ export function transpileProject(
     return transpileFiles(parseResult.fileNames, parseResult.options, writeFile);
 }
 
-const libCache: { [key: string]: ts.SourceFile } = {};
+const VIRTUAL_ROOT = "/";
+let cachedLanguageExtensionsContent: string | undefined;
+
+function getLanguageExtensionsContent(): string | undefined {
+    if (cachedLanguageExtensionsContent !== undefined) return cachedLanguageExtensionsContent;
+    const candidates = [
+        path.resolve(__dirname, "../../language-extensions/index.d.ts"),
+        path.resolve(process.cwd(), "language-extensions/index.d.ts"),
+    ];
+    for (const candidate of candidates) {
+        if (fs.existsSync(candidate)) {
+            cachedLanguageExtensionsContent = fs.readFileSync(candidate, "utf8");
+            return cachedLanguageExtensionsContent;
+        }
+    }
+    try {
+        const pkgPath = require.resolve("@typescript-to-lua/language-extensions/index.d.ts");
+        cachedLanguageExtensionsContent = fs.readFileSync(pkgPath, "utf8");
+        return cachedLanguageExtensionsContent;
+    } catch {
+        return undefined;
+    }
+}
 
 /** @internal */
 export function createVirtualProgram(input: Record<string, string>, options: CompilerOptions = {}): ts.Program {
-    const normalizedFiles: Record<string, string> = {};
-    for (const [path, file] of Object.entries(input)) {
-        normalizedFiles[normalizeSlashes(path)] = file;
+    const api = ts.getSharedApi();
+    const entries: Array<[string, string]> = [];
+    const rootFiles: string[] = [];
+
+    for (const [filePath, content] of Object.entries(input)) {
+        const norm = normalizeSlashes(filePath);
+        const rooted = norm.startsWith("/") ? norm : `/${norm}`;
+        entries.push([rooted, content]);
+        rootFiles.push(rooted);
     }
-    const compilerHost: ts.CompilerHost = {
-        fileExists: fileName => fileName in normalizedFiles || ts.sys.fileExists(fileName),
-        getCanonicalFileName: fileName => fileName,
-        getCurrentDirectory: () => "",
-        getDefaultLibFileName: ts.getDefaultLibFileName,
-        readFile: () => "",
-        getNewLine: () => "\n",
-        useCaseSensitiveFileNames: () => false,
-        writeFile() {},
 
-        getSourceFile(fileName) {
-            if (fileName in normalizedFiles) {
-                return ts.createSourceFile(fileName, normalizedFiles[fileName], ts.ScriptTarget.Latest, false);
+    const virtualOptions: Record<string, unknown> = { ...options };
+    if (typeof virtualOptions.rootDir === "string" && !path.isAbsolute(virtualOptions.rootDir)) {
+        virtualOptions.rootDir = path.posix.join("/", normalizeSlashes(virtualOptions.rootDir));
+    }
+    if (typeof virtualOptions.outDir === "string" && !path.isAbsolute(virtualOptions.outDir)) {
+        if (typeof virtualOptions.configFilePath === "string") {
+            virtualOptions.outDir = normalizeSlashes(
+                path.resolve(path.dirname(virtualOptions.configFilePath), virtualOptions.outDir)
+            );
+        } else {
+            virtualOptions.outDir = path.posix.join("/", normalizeSlashes(virtualOptions.outDir));
+        }
+    }
+    if (virtualOptions.paths && !virtualOptions.pathsBasePath) {
+        virtualOptions.pathsBasePath = VIRTUAL_ROOT;
+    }
+    if (Array.isArray(virtualOptions.types)) {
+        const newTypes: string[] = [];
+        for (const t of virtualOptions.types as string[]) {
+            if (t.includes("language-extensions")) {
+                const content = getLanguageExtensionsContent();
+                if (content !== undefined) {
+                    const extPath = "/language-extensions/index.d.ts";
+                    entries.push([extPath, content]);
+                    rootFiles.push(extPath);
+                    continue;
+                }
             }
+            newTypes.push(t);
+        }
+        virtualOptions.types = newTypes;
+    }
 
-            let filePath: string | undefined;
-
-            if (fileName.startsWith("lib.")) {
-                const typeScriptDir = path.dirname(require.resolve("typescript"));
-                filePath = path.join(typeScriptDir, fileName);
-            }
-
-            if (fileName.includes("language-extensions")) {
-                const dtsName = fileName.replace(/(\.d)?(\.ts)$/, ".d.ts");
-                filePath = path.resolve(dtsName);
-            }
-
-            if (filePath !== undefined) {
-                if (libCache[fileName]) return libCache[fileName];
-                const content = fs.readFileSync(filePath, "utf8");
-                libCache[fileName] = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, false);
-                return libCache[fileName];
-            }
-        },
-    };
-
-    return ts.createProgram(Object.keys(normalizedFiles), options, compilerHost);
+    const fileSystem = createFileSystemWithLib(entries);
+    const snapshot = api.createSnapshot({
+        fileSystem,
+        createPrograms: [{ rootFiles, compilerOptions: virtualOptions as ts.RawCompilerOptions }],
+    });
+    const project = snapshot.getProjects()[0];
+    if (!project) {
+        snapshot.dispose();
+        throw new Error("Failed to create virtual TypeScript program");
+    }
+    ts.markVirtualProgram(project.program);
+    ts.attachCustomCompilerOptions(project.program, options as Record<string, unknown>);
+    ts.registerProgramSnapshot(project.program, snapshot);
+    return project.program;
 }
 
 export interface TranspileVirtualProjectResult {
@@ -96,12 +140,28 @@ export function transpileVirtualProject(
     options: CompilerOptions = {}
 ): TranspileVirtualProjectResult {
     const program = createVirtualProgram(files, options);
-    const preEmitDiagnostics = ts.getPreEmitDiagnostics(program);
-    const collector = createEmitOutputCollector();
-    const { diagnostics: transpileDiagnostics } = new Transpiler().emit({ program, writeFile: collector.writeFile });
-    const diagnostics = ts.sortAndDeduplicateDiagnostics([...preEmitDiagnostics, ...transpileDiagnostics]);
+    try {
+        const preEmitDiagnostics = ts.getPreEmitDiagnostics(program);
+        const collector = createEmitOutputCollector();
+        const { diagnostics: transpileDiagnostics } = new Transpiler().emit({
+            program,
+            writeFile: collector.writeFile,
+        });
+        const diagnostics = ts.sortAndDeduplicateDiagnostics([...preEmitDiagnostics, ...transpileDiagnostics]);
 
-    return { diagnostics: [...diagnostics], transpiledFiles: collector.files };
+        const hasAbsoluteOutDir = typeof options.outDir === "string" && path.isAbsolute(options.outDir);
+        if (!hasAbsoluteOutDir) {
+            for (const f of collector.files) {
+                if (f.outPath.startsWith(VIRTUAL_ROOT)) {
+                    f.outPath = f.outPath.slice(VIRTUAL_ROOT.length);
+                }
+            }
+        }
+
+        return { diagnostics: [...diagnostics], transpiledFiles: collector.files };
+    } finally {
+        ts.disposeProgram(program);
+    }
 }
 
 export interface TranspileStringResult {
@@ -113,6 +173,10 @@ export function transpileString(main: string, options: CompilerOptions = {}): Tr
     const { diagnostics, transpiledFiles } = transpileVirtualProject({ "main.ts": main }, options);
     return {
         diagnostics,
-        file: transpiledFiles.find(({ sourceFiles }) => sourceFiles.some(f => f.fileName === "main.ts")),
+        file: transpiledFiles.find(({ sourceFiles }) =>
+            sourceFiles.some(
+                f => f.fileName === "main.ts" || f.fileName === "/main.ts" || f.fileName.endsWith("/main.ts")
+            )
+        ),
     };
 }

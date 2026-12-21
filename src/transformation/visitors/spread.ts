@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { LuaTarget } from "../../CompilerOptions";
 import * as lua from "../../LuaAST";
 import { assertNever } from "../../utils";
@@ -43,7 +43,7 @@ export function isOptimizedVarArgSpread(context: TransformationContext, symbol: 
     // Identifier must be a vararg in the local function scope's parameters
     const isSpreadParameter = (p: ts.ParameterDeclaration) =>
         p.dotDotDotToken && ts.isIdentifier(p.name) && context.checker.getSymbolAtLocation(p.name) === symbol;
-    if (!scope.node.parameters.some(isSpreadParameter)) {
+    if (!(scope.node.parameters as readonly ts.ParameterDeclaration[]).some(isSpreadParameter)) {
         return false;
     }
 

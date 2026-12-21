@@ -1,17 +1,16 @@
 {
     "compilerOptions": {
         "target": "es2019",
-        "lib": ["es2019"],
+        "lib": ["es2019", "esnext.disposable"],
         "types": ["node"],
         "module": "commonjs",
-
         "rootDir": "src",
         "outDir": "dist",
         "declaration": true,
         "sourceMap": true,
         "newLine": "LF",
         "stripInternal": true,
-
+        "skipLibCheck": true,
         "strict": true,
         "noUnusedLocals": true,
         "noUnusedParameters": true

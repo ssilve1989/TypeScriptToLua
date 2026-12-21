@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import { LuaTarget } from "../../../CompilerOptions";
 import * as lua from "../../../LuaAST";
 import { assertNever } from "../../../utils";

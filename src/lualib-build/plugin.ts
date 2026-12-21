@@ -1,5 +1,5 @@
 import { SourceNode } from "source-map";
-import * as ts from "typescript";
+import * as ts from "../ts";
 import * as tstl from "..";
 import * as path from "path";
 import {

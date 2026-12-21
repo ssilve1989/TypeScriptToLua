@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { LuaTarget } from "../../CompilerOptions";
 import * as lua from "../../LuaAST";
 import { TransformationContext } from "../context";
@@ -160,7 +160,7 @@ export function transformArrayPrototypeCall(
             return transformLuaLibFunction(context, LuaLibFeature.ArraySplice, node, caller, ...params);
         case "join":
             const callerType = context.checker.getTypeAtLocation(calledMethod.expression);
-            const elementType = context.checker.getElementTypeOfArrayType(callerType);
+            const elementType = ts.getElementTypeOfArrayType(context.checker, callerType);
             if (
                 elementType &&
                 typeAlwaysHasSomeOfFlags(context, elementType, ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike)
