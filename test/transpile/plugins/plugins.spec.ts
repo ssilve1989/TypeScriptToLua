@@ -68,7 +68,7 @@ test("statement comments", () => {
 
 // https://github.com/TypeScriptToLua/TypeScriptToLua/issues/1013
 test.each(["namespace", "module"])("%s with TS transformer plugin", moduleOrNamespace => {
-    util.testModule`
+    const { transpiledFiles } = util.testModule`
         import { ns } from "module";
         export const result = ns.returnsBool();
     `
@@ -83,7 +83,12 @@ test.each(["namespace", "module"])("%s with TS transformer plugin", moduleOrName
             `
         )
         .setOptions({ plugins: [{ transform: path.join(__dirname, "transformer-plugin.ts") }] })
-        .expectNoExecutionError();
+        .expectNoExecutionError()
+        .getLuaResult();
+
+    // The transformer replaces every return statement with "return true".
+    const moduleLua = transpiledFiles.find(f => f.outPath.endsWith("module.lua"))?.lua;
+    expect(moduleLua).toContain("return true");
 });
 
 test("beforeTransform plugin", () => {
