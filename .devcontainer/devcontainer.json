@@ -3,7 +3,7 @@
     "image": "mcr.microsoft.com/vscode/devcontainers/javascript-node:18",
     "extensions": [
         "typescript-to-lua.vscode-typescript-to-lua",
-        "dbaeumer.vscode-eslint",
+        "oxc.oxc-vscode",
         "editorconfig.editorconfig",
         "esbenp.prettier-vscode"
     ],
