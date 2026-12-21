@@ -234,6 +234,16 @@ describe("jsx", () => {
             return <a> 9+10&lt;21 </a>
         `.expectToMatchJsResult();
     });
+    test.each([
+        "&copy; 2024 &mdash; x &frac12; &sup2;",
+        "&#169; &#8212; &#128512;",
+        "&#xA9; &#x2014; &#x1F600;",
+        "&unknown; &foo_bar; &#xZZ;",
+    ])("jsxText and prop strings with entities (%s)", text => {
+        testJsx`
+            return <a value="${text}">${text}</a>
+        `.expectToMatchJsResult();
+    });
 
     test("Spread children", () => {
         // doesn't actually "spread" (typescript's current behavior)
