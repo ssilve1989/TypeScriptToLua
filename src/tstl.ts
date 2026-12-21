@@ -69,8 +69,8 @@ function executeCommandLine(args: string[]): void {
         } else {
             const configParseResult = parseConfigFileWithSystem(configFileName, commandLineOptions);
             updateReportDiagnostic(configParseResult.options);
-            if (configParseResult.errors.length > 0) {
-                configParseResult.errors.forEach(reportDiagnostic);
+            configParseResult.errors.forEach(reportDiagnostic);
+            if (configParseResult.errors.some(d => d.category === ts.DiagnosticCategory.Error)) {
                 return ts.sys.exit(ts.ExitStatus.DiagnosticsPresent_OutputsSkipped);
             }
 
@@ -152,4 +152,10 @@ function checkNodeVersion(): void {
 }
 
 checkNodeVersion();
+
+// Blocking writes stop process.exit from dropping piped output on macOS and Windows.
+for (const stream of [process.stdout, process.stderr]) {
+    (stream as any)._handle?.setBlocking?.(true);
+}
+
 executeCommandLine(ts.sys.args);
