@@ -195,6 +195,13 @@ export function createProgram(
     const cleanedOptions: Record<string, unknown> = { ...options };
     const configFilePath =
         typeof cleanedOptions.configFilePath === "string" ? cleanedOptions.configFilePath : undefined;
+    // TypeScript resolves relative "types" entries from the tsconfig directory. The API resolves them from the cwd.
+    if (configFilePath && Array.isArray(cleanedOptions.types)) {
+        const configDir = path.dirname(configFilePath);
+        cleanedOptions.types = (cleanedOptions.types as string[]).map(t =>
+            t.startsWith("./") || t.startsWith("../") ? path.resolve(configDir, t).replace(/\\/g, "/") : t
+        );
+    }
     const program = api.createProgram(
         rootNames,
         cleanedOptions,

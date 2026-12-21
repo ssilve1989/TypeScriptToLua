@@ -1,0 +1,7 @@
+{
+    "compilerOptions": {
+        "types": ["./types/globals.d.ts"],
+        "skipLibCheck": true
+    },
+    "include": ["main.ts"]
+}
