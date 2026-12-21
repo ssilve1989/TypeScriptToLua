@@ -25,7 +25,7 @@
     "scripts": {
         "build": "tsc && npm run build-lualib",
         "build-lualib": "node dist/tstl.js -p src/lualib/tsconfig.json && node dist/tstl.js -p src/lualib/tsconfig.lua50.json",
-        "pretest": "npm run lint && npm run check:language-extensions && npm run build-lualib",
+        "pretest": "npm run lint && npm run check:language-extensions && npm run build",
         "test": "vitest run",
         "lint": "npm run lint:oxlint && npm run lint:prettier",
         "lint:prettier": "prettier --check . || (echo 'Run `npm run fix:prettier` to fix it.' && exit 1)",

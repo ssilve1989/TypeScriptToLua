@@ -16,4 +16,4 @@ const createTransformer = () => (context: TS.TransformationContext) => {
     const visit = (node: TS.Node): TS.Node => replaceNode(node) ?? ts.visitEachChild(node, visit, context);
     return (file: TS.SourceFile) => ts.visitNode(file, visit);
 };
-exports.default = createTransformer;
+export default createTransformer;
