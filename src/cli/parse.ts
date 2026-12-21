@@ -4,6 +4,8 @@ import * as cliDiagnostics from "./diagnostics";
 
 export interface ParsedCommandLine extends ts.ParsedCommandLine {
     options: CompilerOptions;
+    /** The tsconfig file and every config in its `extends` chain. */
+    configFiles?: string[];
 }
 
 interface CommandLineOptionBase {
