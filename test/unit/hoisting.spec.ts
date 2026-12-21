@@ -1,7 +1,7 @@
 import * as ts from "typescript";
 import * as util from "../util";
 
-test.each(["let", "const"])("Let/Const Hoisting (%p)", varType => {
+test.each(["let", "const"])("Let/Const Hoisting (%j)", varType => {
     util.testFunction`
         let bar: string;
         function setBar() { bar = foo; }
@@ -11,7 +11,7 @@ test.each(["let", "const"])("Let/Const Hoisting (%p)", varType => {
     `.expectToMatchJsResult();
 });
 
-test.each(["let", "const"])("Exported Let/Const Hoisting (%p)", varType => {
+test.each(["let", "const"])("Exported Let/Const Hoisting (%j)", varType => {
     util.testModule`
         let bar: string;
         function setBar() { bar = foo; }
@@ -75,7 +75,7 @@ test("Exported Namespace Function Hoisting", () => {
         .expectToMatchJsResult();
 });
 
-test.each(["let", "const"])("Hoisting in Non-Function Scope (%p)", varType => {
+test.each(["let", "const"])("Hoisting in Non-Function Scope (%j)", varType => {
     util.testFunction`
         function foo() {
             ${varType} bar = "bar";

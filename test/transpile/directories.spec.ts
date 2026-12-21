@@ -13,9 +13,9 @@ test.each<DirectoryTestCase>([
     { name: "basic", options: { outDir: "out" } },
     { name: "basic", options: { rootDir: "src" } },
     { name: "basic", options: { rootDir: "src", outDir: "out" } },
-])("should be able to resolve (%p)", ({ name, options: compilerOptions }) => {
+])("should be able to resolve (%j)", ({ name, options: compilerOptions }) => {
     const projectPath = path.join(__dirname, "directories", name);
-    jest.spyOn(process, "cwd").mockReturnValue(projectPath);
+    vi.spyOn(process, "cwd").mockReturnValue(projectPath);
 
     const config = {
         compilerOptions: { ...compilerOptions, types: [], skipLibCheck: true },

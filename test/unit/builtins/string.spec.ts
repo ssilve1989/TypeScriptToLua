@@ -17,7 +17,7 @@ test("string.toString()", () => {
     util.testExpression`"test".toString()`.expectToEqual("test");
 });
 
-test.each([[], [65], [65, 66], [65, 66, 67]])("String.fromCharCode (%p)", (...args) => {
+test.each([[], [65], [65, 66], [65, 66, 67]])("String.fromCharCode (%j)", (...args) => {
     util.testExpression`String.fromCharCode(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
@@ -28,7 +28,7 @@ test.each([
     { a: "test", b: 42, c: 12 },
     { a: "test", b: 42, c: true },
     { a: false, b: 42, c: 12 },
-])("String Concat Operator (%p)", ({ a, b, c }) => {
+])("String Concat Operator (%j)", ({ a, b, c }) => {
     util.testFunctionTemplate`
         let a = ${a};
         let b = ${b};
@@ -46,7 +46,7 @@ test.each([
     { input: "01234", index: 100 },
     { input: "01234", index: NaN },
     { input: "", index: 0 },
-])("string index (%p)", ({ input, index }) => {
+])("string index (%j)", ({ input, index }) => {
     util.testExpressionTemplate`${input}[${index}]`.expectToMatchJsResult();
 });
 
@@ -83,14 +83,14 @@ describe.each(["replace", "replaceAll"])("string.%s", method => {
         { inp: "a%b", searchValue: "%", replaceValue: "$&$&" },
     ];
 
-    test.each(testCases)("string replacer %p", ({ inp, searchValue, replaceValue }) => {
+    test.each(testCases)("string replacer %j", ({ inp, searchValue, replaceValue }) => {
         util.testExpression`"${inp}${inp}".${method}(${util.formatCode(
             searchValue,
             replaceValue
         )})`.expectToMatchJsResult();
     });
 
-    test.each(testCases)("function replacer %p", ({ inp, searchValue, replaceValue }) => {
+    test.each(testCases)("function replacer %j", ({ inp, searchValue, replaceValue }) => {
         util.testFunction`
             const result = {
                 args: [] as string[],
@@ -112,7 +112,7 @@ test.each([
     ["hello", "test", "bye"],
     ["hello", 42],
     [42, "hello"],
-])("string + (%p)", (...elements: any[]) => {
+])("string + (%j)", (...elements: any[]) => {
     util.testExpression(elements.map(e => util.formatCode(e)).join(" + ")).expectToMatchJsResult();
 });
 
@@ -121,7 +121,7 @@ test.each([
     { str: "hello", args: ["test"] },
     { str: "hello", args: [] },
     { str: "hello", args: ["test", "bye"] },
-])("string.concat (%p)", ({ str, args }) => {
+])("string.concat (%j)", ({ str, args }) => {
     util.testExpression`"${str}".concat(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
@@ -131,7 +131,7 @@ test.each([
     { inp: "hello test", searchValue: "h" },
     { inp: "hello test", searchValue: "invalid" },
     { inp: "hello.test", searchValue: "." },
-])("string.indexOf (%p)", ({ inp, searchValue }) => {
+])("string.indexOf (%j)", ({ inp, searchValue }) => {
     util.testExpressionTemplate`${inp}.indexOf(${searchValue})`.expectToMatchJsResult();
 });
 
@@ -150,14 +150,14 @@ test.each([
     { inp: "hello test", searchValue: "t", offset: -Infinity },
     { inp: "hello test", searchValue: "h", offset: NaN },
     { inp: "hello test", searchValue: "t", offset: 3.5 },
-])("string.indexOf with offset (%p)", ({ inp, searchValue, offset }) => {
+])("string.indexOf with offset (%j)", ({ inp, searchValue, offset }) => {
     util.testExpressionTemplate`${inp}.indexOf(${searchValue}, ${offset})`.expectToMatchJsResult();
 });
 
 test.each([
     { inp: "hello test", searchValue: "t", x: 4, y: 3 },
     { inp: "hello test", searchValue: "h", x: 3, y: 4 },
-])("string.indexOf with offset expression (%p)", ({ inp, searchValue, x, y }) => {
+])("string.indexOf with offset expression (%j)", ({ inp, searchValue, x, y }) => {
     util.testExpressionTemplate`${inp}.indexOf(${searchValue}, 2 > 1 && ${x} || ${y})`.expectToMatchJsResult();
 });
 
@@ -179,25 +179,25 @@ const stringPartCases = [
 ];
 
 test.each([{ inp: "0123456789", args: [] }, { inp: "0123456789", args: [undefined, 5] }, ...stringPartCases])(
-    "string.slice (%p)",
+    "string.slice (%j)",
     ({ inp, args }) => {
         util.testExpression`"${inp}".slice(${util.formatCode(...args)})`.expectToMatchJsResult();
     }
 );
 
-test.each(stringPartCases)("string.substring (%p)", ({ inp, args }) => {
+test.each(stringPartCases)("string.substring (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".substring(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
 test.each([
     { inp: "hello test", start: 1, ignored: 0 },
     { inp: "hello test", start: 3, ignored: 0, end: 5 },
-])("string.substring with expression (%p)", ({ inp, start, ignored, end }) => {
+])("string.substring with expression (%j)", ({ inp, start, ignored, end }) => {
     const paramStr = `2 > 1 && ${start} || ${ignored}` + (end ? `, ${end}` : "");
     util.testExpression`"${inp}".substring(${paramStr})`.expectToMatchJsResult();
 });
 
-test.each(stringPartCases)("string.substr (%p)", ({ inp, args }) => {
+test.each(stringPartCases)("string.substr (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".substr(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
@@ -208,29 +208,29 @@ test.each([
     { inp: "0123456789", args: [-20, 2] },
     { inp: "0123456789", args: [-20, 15] },
     { inp: "0123456789", args: [-Infinity, 2] },
-])("string.substr with negative start and length (%p)", ({ inp, args }) => {
+])("string.substr with negative start and length (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".substr(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
 test.each([
     { inp: "hello test", start: 1, ignored: 0 },
     { inp: "hello test", start: 3, ignored: 0, end: 2 },
-])("string.substr with expression (%p)", ({ inp, start, ignored, end }) => {
+])("string.substr with expression (%j)", ({ inp, start, ignored, end }) => {
     const paramStr = `2 > 1 && ${start} || ${ignored}` + (end ? `, ${end}` : "");
     util.testExpression`
         "${inp}".substr(${paramStr})
     `.expectToMatchJsResult();
 });
 
-test.each(["", "h", "hello"])("string.length (%p)", input => {
+test.each(["", "h", "hello"])("string.length (%j)", input => {
     util.testExpressionTemplate`${input}.length`.expectToMatchJsResult();
 });
 
-test.each(["hello TEST"])("string.toLowerCase (%p)", inp => {
+test.each(["hello TEST"])("string.toLowerCase (%j)", inp => {
     util.testExpressionTemplate`${inp}.toLowerCase()`.expectToMatchJsResult();
 });
 
-test.each(["hello test"])("string.toUpperCase (%p)", inp => {
+test.each(["hello test"])("string.toUpperCase (%j)", inp => {
     util.testExpressionTemplate`${inp}.toUpperCase()`.expectToMatchJsResult();
 });
 
@@ -242,7 +242,7 @@ test.each([
     { inp: "hello test", separator: "l" },
     { inp: "hello test", separator: "invalid" },
     { inp: "hello test", separator: "hello test" },
-])("string.split (%p)", ({ inp, separator }) => {
+])("string.split (%j)", ({ inp, separator }) => {
     util.testExpressionTemplate`${inp}.split(${separator})`.expectToMatchJsResult();
 });
 
@@ -258,7 +258,7 @@ test.each([
     { inp: "hello test", separator: "l", limit: 4294967298 },
     { inp: "hello test", separator: "l", limit: NaN },
     { inp: "hello test", separator: "l", limit: Infinity },
-])("string.split with limit (%p)", ({ inp, separator, limit }) => {
+])("string.split with limit (%j)", ({ inp, separator, limit }) => {
     util.testExpressionTemplate`${inp}.split(${separator}, ${limit})`.expectToMatchJsResult();
 });
 
@@ -285,7 +285,7 @@ test.each([
     { inp: "hello test", index: -5 },
     { inp: "hello test", index: -99 },
     { inp: "hello test", index: NaN },
-])("string.charAt (%p)", ({ inp, index }) => {
+])("string.charAt (%j)", ({ inp, index }) => {
     util.testExpressionTemplate`${inp}.charAt(${index})`.expectToMatchJsResult();
 });
 
@@ -299,7 +299,7 @@ test.each([
     { inp: "hello test", index: -5 },
     { inp: "hello test", index: -99 },
     { inp: "hello test", index: NaN },
-])("string.charCodeAt (%p)", ({ inp, index }) => {
+])("string.charCodeAt (%j)", ({ inp, index }) => {
     util.testExpressionTemplate`${inp}.charCodeAt(${index})`.expectToMatchJsResult();
 });
 
@@ -308,7 +308,7 @@ test.each([
     { inp: "hello test", index: 1, ignored: 2 },
     { inp: "hello test", index: 3, ignored: 2 },
     { inp: "hello test", index: 3, ignored: 99 },
-])("string.charAt with expression (%p)", ({ inp, index, ignored }) => {
+])("string.charAt with expression (%j)", ({ inp, index, ignored }) => {
     util.testExpressionTemplate`${inp}.charAt(2 > 1 && ${index} || ${ignored})`.expectToMatchJsResult();
 });
 
@@ -318,7 +318,7 @@ test.each<{ inp: string; args: Parameters<string["startsWith"]> }>([
     { inp: "HELLO test", args: ["hello"] },
     { inp: "hello test", args: ["test"] },
     { inp: "hello test", args: ["test", 6] },
-])("string.startsWith (%p)", ({ inp, args }) => {
+])("string.startsWith (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".startsWith(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
@@ -334,7 +334,7 @@ test.each<{ inp: string; args: Parameters<string["endsWith"]> }>([
     { inp: "hello test", args: ["t", NaN] },
     { inp: "hello test", args: ["", NaN] },
     { inp: "hello test", args: ["test", Infinity] },
-])("string.endsWith (%p)", ({ inp, args }) => {
+])("string.endsWith (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".endsWith(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
@@ -353,7 +353,7 @@ test.each<{ inp: string; args: Parameters<string["includes"]> }>([
     { inp: "hello test", args: ["", 20] },
     { inp: "hello test", args: ["", Infinity] },
     { inp: "hello test", args: ["t", 20] },
-])("string.includes (%p)", ({ inp, args }) => {
+])("string.includes (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".includes(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
@@ -364,7 +364,7 @@ test.each([
     { inp: "hello test", count: 1.1 },
     { inp: "hello test", count: 1.5 },
     { inp: "hello test", count: 1.9 },
-])("string.repeat (%p)", ({ inp, count }) => {
+])("string.repeat (%j)", ({ inp, count }) => {
     util.testExpression`"${inp}".repeat(${count})`.expectToMatchJsResult();
 });
 
@@ -379,18 +379,18 @@ const padCases = [
     { inp: "foo", args: [NaN] },
 ];
 
-test.each(padCases)("string.padStart (%p)", ({ inp, args }) => {
+test.each(padCases)("string.padStart (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".padStart(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
-test.each(padCases)("string.padEnd (%p)", ({ inp, args }) => {
+test.each(padCases)("string.padEnd (%j)", ({ inp, args }) => {
     util.testExpression`"${inp}".padEnd(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
 test.each([
     "function generic<T extends string>(string: T)",
     "type StringType = string; function generic<T extends StringType>(string: T)",
-])("string constrained generic foreach (%p)", signature => {
+])("string constrained generic foreach (%j)", signature => {
     util.testFunction`
         ${signature}: number {
             return string.length;
@@ -416,7 +416,7 @@ const trimTestCases = [
     "\r\nfoo\nbar\n\r\n",
 ];
 describe.each(["trim", "trimEnd", "trimRight", "trimStart", "trimLeft"])("string.%s", trim => {
-    test.each(trimTestCases)("matches JS result (%p)", testString => {
+    test.each(trimTestCases)("matches JS result (%j)", testString => {
         util.testExpression`${util.formatCode(testString)}.${trim}()`.expectToMatchJsResult();
     });
 });
@@ -444,7 +444,7 @@ test("tostring table with String constructor", () => {
 });
 
 // Issue #1218: https://github.com/TypeScriptToLua/TypeScriptToLua/issues/1218
-test.each(['"foo"', "undefined"])("prototype call on nullable string (%p)", value => {
+test.each(['"foo"', "undefined"])("prototype call on nullable string (%j)", value => {
     util.testFunction`
         function toUpper(str?: string) {
             return str?.toUpperCase();
@@ -457,7 +457,7 @@ test.each(['"foo"', "undefined"])("prototype call on nullable string (%p)", valu
 
 // Issue #1218: https://github.com/TypeScriptToLua/TypeScriptToLua/issues/1218
 test.each(["string | undefined", "string | null", "null | string", "null | undefined | string"])(
-    "prototype call on nullable string type (%p)",
+    "prototype call on nullable string type (%j)",
     type => {
         util.testFunction`
         function toUpper(str: ${type}) {

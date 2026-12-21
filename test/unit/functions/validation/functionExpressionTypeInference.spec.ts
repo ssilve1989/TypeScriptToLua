@@ -1,6 +1,6 @@
 import * as util from "../../../util";
 
-test.each(["noSelf", "noSelfInFile"])("noSelf function method argument (%p)", noSelfTag => {
+test.each(["noSelf", "noSelfInFile"])("noSelf function method argument (%j)", noSelfTag => {
     const header = `
         /** @${noSelfTag} */ namespace NS {
             export class C {
@@ -28,7 +28,7 @@ test("noSelfInFile works when first statement has other annotations", () => {
 });
 
 test.each(["(this: void, s: string) => string", "(this: any, s: string) => string", "(s: string) => string"])(
-    "Function expression type inference in binary operator (%p)",
+    "Function expression type inference in binary operator (%j)",
     funcType => {
         const header = `let undefinedFunc: (${funcType}) | undefined;`;
         util.testFunction`
@@ -42,7 +42,7 @@ test.each(["(this: void, s: string) => string", "(this: any, s: string) => strin
 );
 
 test.each(["s => s", "(s => s)", "function(s) { return s; }", "(function(s) { return s; })"])(
-    "Function expression type inference in class (%p)",
+    "Function expression type inference in class (%j)",
     funcExp => {
         util.testFunction`
             class Foo {
@@ -66,7 +66,7 @@ test.each([
     { assignTo: "let foo: Foo; foo", funcExp: "(s => s)" },
     { assignTo: "let foo: Foo; foo", funcExp: "function(s) { return s; }" },
     { assignTo: "let foo: Foo; foo", funcExp: "(function(s) { return s; })" },
-])("Function expression type inference in object literal (%p)", ({ assignTo, funcExp }) => {
+])("Function expression type inference in object literal (%j)", ({ assignTo, funcExp }) => {
     util.testFunction`
         interface Foo {
             func(this: void, s: string): string;
@@ -93,7 +93,7 @@ test.each([
     { assignTo: "let foo: Foo; foo", funcExp: "(s => s)" },
     { assignTo: "let foo: Foo; foo", funcExp: "function(s) { return s; }" },
     { assignTo: "let foo: Foo; foo", funcExp: "(function(s) { return s; })" },
-])("Function expression type inference in object literal (generic key) (%p)", ({ assignTo, funcExp }) => {
+])("Function expression type inference in object literal (generic key) (%j)", ({ assignTo, funcExp }) => {
     util.testFunction`
         interface Foo {
             [f: string]: (this: void, s: string) => string;
@@ -200,7 +200,7 @@ test.each([
         method: "meth",
         funcExp: "(function(s) { return s; })",
     },
-])("Function expression type inference in tuple (%p)", ({ assignTo, func, method, funcExp }) => {
+])("Function expression type inference in tuple (%j)", ({ assignTo, func, method, funcExp }) => {
     util.testFunction`
         interface Foo {
             method(s: string): string;
@@ -234,7 +234,7 @@ test.each([
     { assignTo: "let meth: Method; [meth]", method: "meth", funcExp: "(s => s)" },
     { assignTo: "let meth: Method; [meth]", method: "meth", funcExp: "function(s) { return s; }" },
     { assignTo: "let meth: Method; [meth]", method: "meth", funcExp: "(function(s) { return s; })" },
-])("Function expression type inference in array (%p)", ({ assignTo, method, funcExp }) => {
+])("Function expression type inference in array (%j)", ({ assignTo, method, funcExp }) => {
     util.testFunction`
         interface Foo {
             method(s: string): string;
@@ -255,7 +255,7 @@ test.each([
     { funcType: "(this: void, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(this: any, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(s: string) => string", funcExp: "function(s) { return s; }" },
-])("Function expression type inference in union (%p)", ({ funcType, funcExp }) => {
+])("Function expression type inference in union (%j)", ({ funcType, funcExp }) => {
     util.testFunction`
         type U = string | number | (${funcType});
         const u: U = ${funcExp};
@@ -270,7 +270,7 @@ test.each([
     { funcType: "(this: void, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(this: any, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(s: string) => string", funcExp: "function(s) { return s; }" },
-])("Function expression type inference in union tuple (%p)", ({ funcType, funcExp }) => {
+])("Function expression type inference in union tuple (%j)", ({ funcType, funcExp }) => {
     util.testFunction`
         interface I { callback: ${funcType}; }
         let a: I[] | number = [{ callback: ${funcExp} }];
@@ -285,7 +285,7 @@ test.each([
     { funcType: "(this: void, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(this: any, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(s: string) => string", funcExp: "function(s) { return s; }" },
-])("Function expression type inference in as cast (%p)", ({ funcType, funcExp }) => {
+])("Function expression type inference in as cast (%j)", ({ funcType, funcExp }) => {
     util.testFunction`
         const fn: ${funcType} = (${funcExp}) as (${funcType});
         return fn("foo");
@@ -299,7 +299,7 @@ test.each([
     { funcType: "(this: void, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(this: any, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(s: string) => string", funcExp: "function(s) { return s; }" },
-])("Function expression type inference in type assertion (%p)", ({ funcType, funcExp }) => {
+])("Function expression type inference in type assertion (%j)", ({ funcType, funcExp }) => {
     util.testFunction`
         const fn: ${funcType} = <${funcType}>(${funcExp});
         return fn("foo");
@@ -313,7 +313,7 @@ test.each([
     { funcType: "(this: void, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(this: any, s: string) => string", funcExp: "function(s) { return s; }" },
     { funcType: "(s: string) => string", funcExp: "function(s) { return s; }" },
-])("Function expression type inference in constructor (%p)", ({ funcType, funcExp }) => {
+])("Function expression type inference in constructor (%j)", ({ funcType, funcExp }) => {
     util.testFunction`
         class C {
             result: string;

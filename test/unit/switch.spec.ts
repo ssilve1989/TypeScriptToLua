@@ -1,6 +1,6 @@
 import * as util from "../util";
 
-test.each([0, 1, 2, 3])("switch (%p)", inp => {
+test.each([0, 1, 2, 3])("switch (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -19,7 +19,7 @@ test.each([0, 1, 2, 3])("switch (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3])("switchdefault (%p)", inp => {
+test.each([0, 1, 2, 3])("switchdefault (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -41,7 +41,7 @@ test.each([0, 1, 2, 3])("switchdefault (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 0, 2, 3, 4, 5, 7])("switchfallthrough (%p)", inp => {
+test.each([0, 0, 2, 3, 4, 5, 7])("switchfallthrough (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -73,7 +73,7 @@ test.each([0, 0, 2, 3, 4, 5, 7])("switchfallthrough (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3])("nestedSwitch (%p)", inp => {
+test.each([0, 1, 2, 3])("nestedSwitch (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -144,7 +144,7 @@ test("switch using variable re-declared in cases", () => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2])("switch with block statement scope (%p)", inp => {
+test.each([0, 1, 2])("switch with block statement scope (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -168,7 +168,7 @@ test.each([0, 1, 2])("switch with block statement scope (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3])("switchReturn (%p)", inp => {
+test.each([0, 1, 2, 3])("switchReturn (%j)", inp => {
     util.testFunction`
         switch (<number>${inp}) {
             case 0:
@@ -185,7 +185,7 @@ test.each([0, 1, 2, 3])("switchReturn (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3])("switchWithBrackets (%p)", inp => {
+test.each([0, 1, 2, 3])("switchWithBrackets (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -207,7 +207,7 @@ test.each([0, 1, 2, 3])("switchWithBrackets (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3, 4])("switchWithBracketsBreakInConditional (%p)", inp => {
+test.each([0, 1, 2, 3, 4])("switchWithBracketsBreakInConditional (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -235,7 +235,7 @@ test.each([0, 1, 2, 3, 4])("switchWithBracketsBreakInConditional (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3])("switchWithBracketsBreakInInternalLoop (%p)", inp => {
+test.each([0, 1, 2, 3])("switchWithBracketsBreakInInternalLoop (%j)", inp => {
     util.testFunction`
         let result: number = -1;
 
@@ -362,7 +362,7 @@ test("switch fallthrough stops after default", () => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1])("switch empty fallthrough to default (%p)", inp => {
+test.each([0, 1])("switch empty fallthrough to default (%j)", inp => {
     util.testFunction`
         const out = [];
         switch (${inp} as number) {
@@ -389,7 +389,7 @@ test("switch does not pollute parent scope", () => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3, 4])("switch handles side-effects (%p)", inp => {
+test.each([0, 1, 2, 3, 4])("switch handles side-effects (%j)", inp => {
     util.testFunction`
         const out = [];
 
@@ -416,7 +416,7 @@ test.each([0, 1, 2, 3, 4])("switch handles side-effects (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([1, 2])("switch handles side-effects with empty fallthrough (%p)", inp => {
+test.each([1, 2])("switch handles side-effects with empty fallthrough (%j)", inp => {
     util.testFunction`
         const out = [];
 
@@ -439,7 +439,7 @@ test.each([1, 2])("switch handles side-effects with empty fallthrough (%p)", inp
     `.expectToMatchJsResult();
 });
 
-test.each([1, 2])("switch handles side-effects with empty fallthrough (preceding clause) (%p)", inp => {
+test.each([1, 2])("switch handles side-effects with empty fallthrough (preceding clause) (%j)", inp => {
     util.testFunction`
         const out = [];
 
@@ -464,7 +464,7 @@ test.each([1, 2])("switch handles side-effects with empty fallthrough (preceding
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3, 4])("switch handles async side-effects (%p)", inp => {
+test.each([0, 1, 2, 3, 4])("switch handles async side-effects (%j)", inp => {
     util.testFunction`
         (async () => {
             const out = [];
@@ -519,7 +519,7 @@ test("switch produces optimal output", () => {
     optimalOutput(0).expectLuaToMatchSnapshot();
 });
 
-test.each([0, 1, 2, 3, 4, 5])("switch produces valid optimal output (%p)", inp => {
+test.each([0, 1, 2, 3, 4, 5])("switch produces valid optimal output (%j)", inp => {
     optimalOutput(inp).expectToMatchJsResult();
 });
 

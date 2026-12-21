@@ -3,7 +3,7 @@ import { LuaLibFeature, LuaTarget } from "../../src";
 import { readLuaLibFeature } from "../../src/LuaLib";
 import * as util from "../util";
 
-test.each(Object.entries(LuaLibFeature))("Lualib does not use ____exports (%p)", (_, feature) => {
+test.each(Object.entries(LuaLibFeature))("Lualib does not use ____exports (%j)", (_, feature) => {
     const lualibCode = readLuaLibFeature(feature, LuaTarget.Lua54, ts.sys);
 
     const exportsOccurrences = lualibCode.match(/____exports/g);

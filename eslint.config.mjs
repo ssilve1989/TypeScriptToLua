@@ -185,6 +185,8 @@ export default tseslint.config(
     eslintPluginJest.configs["flat/recommended"],
     eslintPluginJest.configs["flat/style"],
     {
+        // Tests run on vitest; the jest rules still fit its jest-compatible API.
+        settings: { jest: { version: 29 } },
         rules: {
             "jest/expect-expect": "off",
             "jest/consistent-test-it": ["error", { fn: "test", withinDescribe: "test" }],
@@ -216,7 +218,7 @@ export default tseslint.config(
             ".github/scripts/create_benchmark_check.js",
             "dist/",
             "eslint.config.mjs",
-            "jest.config.js",
+            "vitest.config.mts",
             "test/cli/errors/",
             "test/cli/watch/",
             "test/translation/transformation/",

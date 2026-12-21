@@ -1,29 +1,29 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`$vararg invalid use ("const l = $vararg.length"): code 1`] = `"l = #____"`;
+exports[`$vararg invalid use ("const l = $vararg.length") > code 1`] = `"l = #____"`;
 
-exports[`$vararg invalid use ("const l = $vararg.length"): diagnostics 1`] = `"main.ts(2,19): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
+exports[`$vararg invalid use ("const l = $vararg.length") > diagnostics 1`] = `"main.ts(2,19): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
 
-exports[`$vararg invalid use ("const x = $vararg;"): code 1`] = `"x = ____"`;
+exports[`$vararg invalid use ("const x = $vararg;") > code 1`] = `"x = ____"`;
 
-exports[`$vararg invalid use ("const x = $vararg;"): diagnostics 1`] = `"main.ts(2,19): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
+exports[`$vararg invalid use ("const x = $vararg;") > diagnostics 1`] = `"main.ts(2,19): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
 
-exports[`$vararg invalid use ("for (const x of $vararg) {}"): code 1`] = `
+exports[`$vararg invalid use ("for (const x of $vararg) {}") > code 1`] = `
 "for ____, x in ipairs(____) do
 end"
 `;
 
-exports[`$vararg invalid use ("for (const x of $vararg) {}"): diagnostics 1`] = `"main.ts(2,25): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
+exports[`$vararg invalid use ("for (const x of $vararg) {}") > diagnostics 1`] = `"main.ts(2,25): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
 
-exports[`$vararg invalid use ("function f(s: string[]) {} f($vararg);"): code 1`] = `
+exports[`$vararg invalid use ("function f(s: string[]) {} f($vararg);") > code 1`] = `
 "function f(self, s)
 end
 f(_G, ____)"
 `;
 
-exports[`$vararg invalid use ("function f(s: string[]) {} f($vararg);"): diagnostics 1`] = `"main.ts(2,38): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
+exports[`$vararg invalid use ("function f(s: string[]) {} f($vararg);") > diagnostics 1`] = `"main.ts(2,38): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
 
-exports[`$vararg invalid use ("function foo(...args: string[]) {} function bar() { foo(...$vararg); }"): code 1`] = `
+exports[`$vararg invalid use ("function foo(...args: string[]) {} function bar() { foo(...$vararg); }") > code 1`] = `
 "local ____lualib = require("lualib_bundle")
 local __TS__Spread = ____lualib.__TS__Spread
 function foo(self, ...)
@@ -36,4 +36,4 @@ function bar(self)
 end"
 `;
 
-exports[`$vararg invalid use ("function foo(...args: string[]) {} function bar() { foo(...$vararg); }"): diagnostics 1`] = `"main.ts(2,68): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;
+exports[`$vararg invalid use ("function foo(...args: string[]) {} function bar() { foo(...$vararg); }") > diagnostics 1`] = `"main.ts(2,68): error TSTL: $vararg can only be used in a spread element ('...$vararg') in global scope."`;

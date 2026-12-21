@@ -184,7 +184,7 @@ test.each([
     { inp: [0, 1, 2, 3], header: "let i = arrTest.length - 1; i >= 0; i--" },
     { inp: [0, 1, 2, 3], header: "let i = arrTest.length - 1; i >= 0; i -= 2" },
     { inp: [0, 1, 2, 3], header: "let i = arrTest.length - 1; i > 0; i -= 2" },
-])("forheader (%p)", ({ inp, header }) => {
+])("forheader (%j)", ({ inp, header }) => {
     util.testFunction`
         let arrTest = ${util.formatCode(inp)};
         for (${header}) {
@@ -206,7 +206,7 @@ test.each([
     {
         inp: { test1: 0, test2: 1, test3: 2 },
     },
-])("forin[Object] (%p)", ({ inp }) => {
+])("forin[Object] (%j)", ({ inp }) => {
     util.testFunctionTemplate`
         let objTest: Record<string, number> = ${inp};
         for (let key in objTest) {
@@ -236,7 +236,7 @@ test.each(
     luaTargetsExceptJit.flatMap(target =>
         [{ inp: { a: 0, b: 1, c: 2, d: 3, e: 4 } }].map(testCase => [target, testCase] as const)
     )
-)("forin with continue (%s %p)", (luaTarget, { inp }) => {
+)("forin with continue (%s %j)", (luaTarget, { inp }) => {
     util.testFunctionTemplate`
             let obj: Record<string, number> = ${inp};
             for (let i in obj) {
@@ -252,7 +252,7 @@ test.each(
         .expectToMatchJsResult();
 });
 
-test.each([{ inp: [0, 1, 2] }])("forof (%p)", ({ inp }) => {
+test.each([{ inp: [0, 1, 2] }])("forof (%j)", ({ inp }) => {
     util.testFunctionTemplate`
         let objTest = ${inp};
         let arrResultTest = [];
@@ -489,7 +489,7 @@ test("forof with array typed as iterable", () => {
     `.expectToMatchJsResult();
 });
 
-test.each(["", "abc", "a\0c"])("forof string (%p)", string => {
+test.each(["", "abc", "a\0c"])("forof string (%j)", string => {
     util.testFunctionTemplate`
         const results: string[] = [];
         for (const x of ${string}) {

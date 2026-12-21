@@ -448,7 +448,7 @@ describe("LuaIterable with LuaMultiReturn value type", () => {
     });
 
     test.each(["for (const s of testIterable()) {}", "let s; for (s of testIterable()) {}"])(
-        "invalid LuaIterable<LuaMultiReturn> without destructuring (%p)",
+        "invalid LuaIterable<LuaMultiReturn> without destructuring (%j)",
         statement => {
             util.testFunction`
             ${testIterable}

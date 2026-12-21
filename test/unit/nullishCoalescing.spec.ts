@@ -65,7 +65,7 @@ test("nullish-coalescing operator with vararg", () => {
     `.expectToMatchJsResult();
 });
 
-test.each([true, false, null])("nullish-coalescing with generic lhs (%p)", lhs => {
+test.each([true, false, null])("nullish-coalescing with generic lhs (%j)", lhs => {
     util.testFunction`
         function coalesce<A, B>(a: A, b: B) {
             return a ?? b

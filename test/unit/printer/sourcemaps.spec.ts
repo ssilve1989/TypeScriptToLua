@@ -146,7 +146,7 @@ test.each([
             { luaPattern: "i + 1", typeScriptPattern: "++i" },
         ],
     },
-])("Source map has correct mapping (%p)", async ({ code, assertPatterns }) => {
+])("Source map has correct mapping (%j)", async ({ code, assertPatterns }) => {
     const file = util
         .testModule(code)
         .ignoreDiagnostics([couldNotResolveRequire.code])
@@ -192,7 +192,7 @@ test.each([
         expectedSourcePath: "../../src/sub/main.ts", // path from proj/dst/sub outDir to proj/src/sub/foo.ts
         fullSource: "bin/src/sub/main.ts",
     },
-])("Source map has correct sources (%p)", async ({ fileName, config, fullSource, expectedSourcePath }) => {
+])("Source map has correct sources (%j)", async ({ fileName, config, fullSource, expectedSourcePath }) => {
     const file = util.testModule`
         const foo = "foo"
     `
@@ -214,7 +214,7 @@ test.each([
     { configSourceRoot: "src", mapSourceRoot: "src/" },
     { configSourceRoot: "src/", mapSourceRoot: "src/" },
     { configSourceRoot: "src\\", mapSourceRoot: "src/" },
-])("Source map has correct source root (%p)", ({ configSourceRoot, mapSourceRoot }) => {
+])("Source map has correct source root (%j)", ({ configSourceRoot, mapSourceRoot }) => {
     const file = util.testModule`
         const foo = "foo"
     `
@@ -234,7 +234,7 @@ test.each([
     { code: "function foo($$$: unknown) {}", name: "$$$" },
     { code: "class $$$ {}", name: "$$$" },
     { code: 'namespace $$$ { const foo = "bar"; }', name: "$$$" },
-])("Source map has correct name mappings (%p)", async ({ code, name }) => {
+])("Source map has correct name mappings (%j)", async ({ code, name }) => {
     const file = util.testModule(code).expectToHaveNoDiagnostics().getMainLuaFileResult();
 
     const consumer = await new SourceMapConsumer(file.luaSourceMap);

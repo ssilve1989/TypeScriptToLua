@@ -7,18 +7,18 @@ test.each([
     { a: "test", b: 42, c: 12 },
     { a: "test", b: 42, c: true },
     { a: false, b: 42, c: 12 },
-])("template literal (%p)", ({ a, b, c }) => {
+])("template literal (%j)", ({ a, b, c }) => {
     util.testExpressionTemplate`\`\${${a}} \${${b}} test \${${c}}\``.expectToMatchJsResult();
 });
 
-test.each(["a++", "a--", "--a", "++a"])("template literal with expression (%p)", expression => {
+test.each(["a++", "a--", "--a", "++a"])("template literal with expression (%j)", expression => {
     util.testFunction`
         let a = 3;
         return \`value\${${expression}}\`;
     `.expectToMatchJsResult();
 });
 
-test.each(["`foo${'bar'}`.length", "`foo${'bar'}`.repeat(2)"])("template literal property access (%p)", expression => {
+test.each(["`foo${'bar'}`.length", "`foo${'bar'}`.repeat(2)"])("template literal property access (%j)", expression => {
     util.testExpression(expression).expectToMatchJsResult();
 });
 
@@ -36,7 +36,7 @@ test.each([
     "func`hello \\``",
     "obj.func`hello ${'propertyAccessExpression'}`",
     "obj['func']`hello ${'elementAccessExpression'}`",
-])("tagged template literal (%p)", expression => {
+])("tagged template literal (%j)", expression => {
     util.testFunction`
         function func(strings: TemplateStringsArray, ...expressions: any[]) {
             return { strings: [...strings], raw: strings.raw, expressions };
@@ -48,7 +48,7 @@ test.each([
 });
 
 test.each(["func`noSelfParameter`", "obj.func`noSelfParameter`", "obj[`func`]`noSelfParameter`"])(
-    "tagged template literal function context (%p)",
+    "tagged template literal function context (%j)",
     expression => {
         util.testFunction`
             function func(this: void, strings: TemplateStringsArray) {
@@ -61,7 +61,7 @@ test.each(["func`noSelfParameter`", "obj.func`noSelfParameter`", "obj[`func`]`no
     }
 );
 
-test.each(["number", "string | any"])("template span expect tostring for non string type (%p)", type => {
+test.each(["number", "string | any"])("template span expect tostring for non string type (%j)", type => {
     util.testFunction`
         // @ts-ignore
         const msg = "" as ${type};
@@ -72,7 +72,7 @@ test.each(["number", "string | any"])("template span expect tostring for non str
 });
 
 test.each(["string", "'string literal type'", "string & unknown"])(
-    "template span expect no tostring for string-like type (%p)",
+    "template span expect no tostring for string-like type (%j)",
     type => {
         util.testFunction`
             // @ts-ignore

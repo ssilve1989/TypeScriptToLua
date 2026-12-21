@@ -2,7 +2,7 @@ import * as tstl from "../../src";
 import * as util from "../util";
 import { truthyOnlyConditionalValue } from "../../src/transformation/utils/diagnostics";
 
-test.each([0, 1])("if (%p)", inp => {
+test.each([0, 1])("if (%j)", inp => {
     util.testFunction`
         let input: number = ${inp};
         if (input === 0) {
@@ -12,7 +12,7 @@ test.each([0, 1])("if (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1])("ifelse (%p)", inp => {
+test.each([0, 1])("ifelse (%j)", inp => {
     util.testFunction`
         let input: number = ${inp};
         if (input === 0) {
@@ -23,7 +23,7 @@ test.each([0, 1])("ifelse (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3])("ifelseif (%p)", inp => {
+test.each([0, 1, 2, 3])("ifelseif (%j)", inp => {
     util.testFunction`
         let input: number = ${inp};
         if (input === 0) {
@@ -37,7 +37,7 @@ test.each([0, 1, 2, 3])("ifelseif (%p)", inp => {
     `.expectToMatchJsResult();
 });
 
-test.each([0, 1, 2, 3])("ifelseifelse (%p)", inp => {
+test.each([0, 1, 2, 3])("ifelseifelse (%j)", inp => {
     util.testFunction`
         let input: number = ${inp};
         if (input === 0) {
@@ -72,7 +72,7 @@ test.each([
     { input: "true ? false : true", options: { luaTarget: tstl.LuaTarget.Lua51 } },
     { input: "false ? false : true", options: { luaTarget: tstl.LuaTarget.Lua51 } },
     { input: "true ? undefined : true", options: { luaTarget: tstl.LuaTarget.Lua51 } },
-])("Ternary operator (%p)", ({ input, options }) => {
+])("Ternary operator (%j)", ({ input, options }) => {
     util.testFunction`
         const literalValue = "literal";
         let variableValue: string = "variable";
@@ -88,7 +88,7 @@ test.each([
     { condition: true, lhs: 4, rhs: 5 },
     { condition: false, lhs: 4, rhs: 5 },
     { condition: 3, lhs: 4, rhs: 5 },
-])("Ternary Conditional (%p)", ({ condition, lhs, rhs }) => {
+])("Ternary Conditional (%j)", ({ condition, lhs, rhs }) => {
     util.testExpressionTemplate`${condition} ? ${lhs} : ${rhs}`
         .ignoreDiagnostics([
             truthyOnlyConditionalValue.code,
@@ -97,7 +97,7 @@ test.each([
         .expectToMatchJsResult();
 });
 
-test.each(["true", "false", "a < 4", "a == 8"])("Ternary Conditional Delayed (%p)", condition => {
+test.each(["true", "false", "a < 4", "a == 8"])("Ternary Conditional Delayed (%j)", condition => {
     util.testFunction`
         let a = 3;
         let delay = () => ${condition} ? a + 3 : a + 5;
@@ -106,7 +106,7 @@ test.each(["true", "false", "a < 4", "a == 8"])("Ternary Conditional Delayed (%p
     `.expectToMatchJsResult();
 });
 
-test.each([false, true, null])("Ternary conditional with generic whenTrue branch (%p)", trueVal => {
+test.each([false, true, null])("Ternary conditional with generic whenTrue branch (%j)", trueVal => {
     util.testFunction`
         function ternary<B, C>(a: boolean, b: B, c: C) {
             return a ? b : c
@@ -119,7 +119,7 @@ test.each([false, true, null])("Ternary conditional with generic whenTrue branch
         .expectToMatchJsResult();
 });
 
-test.each([false, true])("Ternary conditional with preceding statements in true branch (%p)", trueVal => {
+test.each([false, true])("Ternary conditional with preceding statements in true branch (%j)", trueVal => {
     // language=TypeScript
     util.testFunction`
         let i = 0;
@@ -132,7 +132,7 @@ test.each([false, true])("Ternary conditional with preceding statements in true 
         .expectToMatchJsResult();
 });
 
-test.each([false, true])("Ternary conditional with preceding statements in false branch (%p)", trueVal => {
+test.each([false, true])("Ternary conditional with preceding statements in false branch (%j)", trueVal => {
     // language=TypeScript
     util.testFunction`
         let i = 0;
@@ -146,7 +146,7 @@ test.each([false, true])("Ternary conditional with preceding statements in false
 });
 
 test.each(["string", "number", "string | number"])(
-    "Warning when using if statement that cannot evaluate to false undefined or null (%p)",
+    "Warning when using if statement that cannot evaluate to false undefined or null (%j)",
     type => {
         util.testFunction`
             if (condition) {}
@@ -157,7 +157,7 @@ test.each(["string", "number", "string | number"])(
     }
 );
 
-test.each(["string", "number", "string | number"])("Warning can be disabled when strict is true (%p)", type => {
+test.each(["string", "number", "string | number"])("Warning can be disabled when strict is true (%j)", type => {
     util.testFunction`
             if (condition) {}
         `
@@ -167,7 +167,7 @@ test.each(["string", "number", "string | number"])("Warning can be disabled when
 });
 
 test.each(["string", "number", "string | number"])(
-    "Warning when using while statement that cannot evaluate to false undefined or null (%p)",
+    "Warning when using while statement that cannot evaluate to false undefined or null (%j)",
     type => {
         util.testFunction`
             while (condition) {}
@@ -179,7 +179,7 @@ test.each(["string", "number", "string | number"])(
 );
 
 test.each(["string", "number", "string | number"])(
-    "Warning when using do while statement that cannot evaluate to false undefined or null (%p)",
+    "Warning when using do while statement that cannot evaluate to false undefined or null (%j)",
     type => {
         util.testFunction`
             do {} while (condition)
@@ -191,7 +191,7 @@ test.each(["string", "number", "string | number"])(
 );
 
 test.each(["string", "number", "string | number"])(
-    "Warning when using ternary that cannot evaluate to false undefined or null (%p)",
+    "Warning when using ternary that cannot evaluate to false undefined or null (%j)",
     type => {
         util.testExpression`condition ? 1 : 0`
             .setTsHeader(`declare var condition: ${type};`)
@@ -200,7 +200,7 @@ test.each(["string", "number", "string | number"])(
     }
 );
 
-test.each(["string", "number", "string | number"])("No warning when using element index in condition (%p)", type => {
+test.each(["string", "number", "string | number"])("No warning when using element index in condition (%j)", type => {
     util.testExpression`condition[0] ? 1 : 0`
         .setTsHeader(`declare var condition: ${type}[];`)
         .setOptions({ strict: true })

@@ -66,7 +66,7 @@ test.each([
         expected: "dir.Module",
         options: { rootDir: "./src" },
     },
-])("resolve paths with baseUrl or rootDir (%p)", ({ filePath, usedPath, expected, options }) => {
+])("resolve paths with baseUrl or rootDir (%j)", ({ filePath, usedPath, expected, options }) => {
     util.testModule`
         import * as module from "${usedPath}";
         module;

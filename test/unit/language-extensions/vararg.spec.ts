@@ -7,7 +7,7 @@ test.each([
     'let result: string; if (true) { result = [...$vararg].join(""); }',
     'let result: string; do { result = [...$vararg].join(""); } while (false);',
     'function foo(...args: unknown[]) { return args.join(""); } const result = foo(...$vararg);',
-])("$vararg valid use (%p)", statement => {
+])("$vararg valid use (%j)", statement => {
     util.testModule`
         ${statement}
         export { result };
@@ -24,7 +24,7 @@ test.each([
     "const l = $vararg.length",
     "function f(s: string[]) {} f($vararg);",
     "function foo(...args: string[]) {} function bar() { foo(...$vararg); }",
-])("$vararg invalid use (%p)", statement => {
+])("$vararg invalid use (%j)", statement => {
     util.testModule`
         ${statement}
     `

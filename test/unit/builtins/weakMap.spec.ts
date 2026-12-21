@@ -95,7 +95,7 @@ test("weakMap has no map features (size)", () => {
 });
 
 test.each(["clear()", "keys()", "values()", "entries()", "forEach(() => {})"])(
-    "weakMap has no map features (%p)",
+    "weakMap has no map features (%j)",
     call => {
         const testBuilder = util.testFunction(`(new WeakMap() as any).${call}`);
         const luaResult = testBuilder.getLuaExecutionResult();

@@ -121,7 +121,7 @@ test("can await non-promise values", () => {
 });
 
 test.each(["async function abc() {", "const abc = async () => {"])(
-    "can return non-promise from async function (%p)",
+    "can return non-promise from async function (%j)",
     functionHeader => {
         util.testFunction`
         const { promise, resolve } = defer<string>();
@@ -151,7 +151,7 @@ test.each(["async function abc() {", "const abc = async () => {"])(
 );
 
 test.each(["async function abc() {", "const abc = async () => {"])(
-    "can have multiple awaits in async function (%p)",
+    "can have multiple awaits in async function (%j)",
     functionHeader => {
         util.testFunction`
         const { promise: promise1, resolve: resolve1 } = defer<string>();
@@ -365,7 +365,7 @@ test.each([
     "const b = [await a()];",
     "const b = [4, await a()];",
     "const b = true ? 4 : await a();",
-])("cannot await at top-level (%p)", awaitUsage => {
+])("cannot await at top-level (%j)", awaitUsage => {
     util.testModule`
         async function a() {
             return 42;
@@ -493,7 +493,7 @@ test("return in catch aborts async method", () => {
 });
 
 test.each(["async function abc() {", "const abc = async () => {"])(
-    "can throw error after await in async function (%p)",
+    "can throw error after await in async function (%j)",
     functionHeader => {
         util.testFunction`
         const { promise, resolve } = defer<string>();
@@ -517,7 +517,7 @@ test.each(["async function abc() {", "const abc = async () => {"])(
 );
 
 test.each(["async function abc() {", "const abc = async () => {"])(
-    "can throw object after await in async function (%p)",
+    "can throw object after await in async function (%j)",
     functionHeader => {
         util.testFunction`
         const { promise, resolve } = defer<string>();
@@ -1266,7 +1266,7 @@ describe("try/catch in async function", () => {
             .expectToEqual(["finally", "ok"]);
     });
 
-    test.each([0, 1, 2])("async re-throw (%p)", i => {
+    test.each([0, 1, 2])("async re-throw (%j)", i => {
         util.testModule`
             const i: number = ${i};
             async function foo() {
@@ -1371,7 +1371,7 @@ describe("async generators are unsupported", () => {
         "const gen = async function*() { yield 1; };",
         "const gen = { async *m() { yield 1; } };",
         "class C { async *m() { yield 1; } }",
-    ])("diagnoses %p", source => {
+    ])("diagnoses %j", source => {
         util.testModule`
             ${source}
             export {}

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Function default parameter with value "null" 1`] = `
 "local ____exports = {}
@@ -22,7 +22,7 @@ end
 return ____exports"
 `;
 
-exports[`function.length unsupported ("5.0"): code 1`] = `
+exports[`function.length unsupported ("5.0") > code 1`] = `
 "local ____exports = {}
 function ____exports.__main(self)
     local function fn(self)
@@ -32,9 +32,9 @@ end
 return ____exports"
 `;
 
-exports[`function.length unsupported ("5.0"): diagnostics 1`] = `"main.ts(3,20): error TSTL: function.length is/are not supported for target Lua 5.0."`;
+exports[`function.length unsupported ("5.0") > diagnostics 1`] = `"main.ts(3,20): error TSTL: function.length is/are not supported for target Lua 5.0."`;
 
-exports[`function.length unsupported ("5.1"): code 1`] = `
+exports[`function.length unsupported ("5.1") > code 1`] = `
 "local ____exports = {}
 function ____exports.__main(self)
     local function fn(self)
@@ -44,9 +44,9 @@ end
 return ____exports"
 `;
 
-exports[`function.length unsupported ("5.1"): diagnostics 1`] = `"main.ts(3,20): error TSTL: function.length is/are not supported for target Lua 5.1."`;
+exports[`function.length unsupported ("5.1") > diagnostics 1`] = `"main.ts(3,20): error TSTL: function.length is/are not supported for target Lua 5.1."`;
 
-exports[`function.length unsupported ("universal"): code 1`] = `
+exports[`function.length unsupported ("universal") > code 1`] = `
 "local ____exports = {}
 function ____exports.__main(self)
     local function fn(self)
@@ -56,11 +56,11 @@ end
 return ____exports"
 `;
 
-exports[`function.length unsupported ("universal"): diagnostics 1`] = `"main.ts(3,20): error TSTL: function.length is/are not supported for target Lua universal."`;
+exports[`function.length unsupported ("universal") > diagnostics 1`] = `"main.ts(3,20): error TSTL: function.length is/are not supported for target Lua universal."`;
 
-exports[`missing declaration name: code 1`] = `
+exports[`missing declaration name > code 1`] = `
 "function ____(self)
 end"
 `;
 
-exports[`missing declaration name: diagnostics 1`] = `"main.ts(2,18): error TS1003: Identifier expected."`;
+exports[`missing declaration name > diagnostics 1`] = `"main.ts(2,18): error TS1003: Identifier expected."`;

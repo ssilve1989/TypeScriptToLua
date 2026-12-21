@@ -108,7 +108,7 @@ test("pairs iterable with __pairs metamethod", () => {
 });
 
 test.each(["for (const s of testIterable) {}", "let s; for (s of testIterable) {}"])(
-    "invalid LuaPairsIterable without destructuring (%p)",
+    "invalid LuaPairsIterable without destructuring (%j)",
     statement => {
         util.testFunction`
         ${testIterable}

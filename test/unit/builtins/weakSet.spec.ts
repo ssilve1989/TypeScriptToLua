@@ -61,7 +61,7 @@ test("weakSet has no set features (size)", () => {
 });
 
 test.each(["clear()", "keys()", "values()", "entries()", "forEach(() => {})"])(
-    "weakSet has no set features (%p)",
+    "weakSet has no set features (%j)",
     call => {
         const testBuilder = util.testFunction(`(new WeakSet() as any).${call}`);
         const luaResult = testBuilder.getLuaExecutionResult();

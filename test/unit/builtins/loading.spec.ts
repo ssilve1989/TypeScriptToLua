@@ -57,7 +57,7 @@ test.each([
     tstl.LuaLibImportKind.None,
     tstl.LuaLibImportKind.Require,
     tstl.LuaLibImportKind.RequireMinimal,
-])("should not include lualib without code (%p)", luaLibImport => {
+])("should not include lualib without code (%j)", luaLibImport => {
     util.testModule``.setOptions({ luaLibImport }).tap(builder => expect(builder.getMainLuaCodeChunk()).toBe(""));
 });
 

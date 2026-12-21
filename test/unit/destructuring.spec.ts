@@ -43,7 +43,7 @@ test.each([
         type: "{ x: boolean, y: boolean }, { z }: { z: boolean }",
         value: "{ x: false, y: false }, { z: true }",
     },
-])("in function parameter (%p)", ({ binding, type, value }) => {
+])("in function parameter (%j)", ({ binding, type, value }) => {
     util.testFunction`
         let ${allBindings};
         function test(${binding}: ${type}) {
@@ -75,7 +75,7 @@ test("in function parameter creates local variables in correct scope", () => {
     `.expectToMatchJsResult();
 });
 
-test.each(testCases)("in variable declaration (%p)", ({ binding, value }) => {
+test.each(testCases)("in variable declaration (%j)", ({ binding, value }) => {
     util.testFunction`
         let ${allBindings};
         {
@@ -85,7 +85,7 @@ test.each(testCases)("in variable declaration (%p)", ({ binding, value }) => {
     `.expectToMatchJsResult();
 });
 
-test.each(testCases)("in variable declaration from const variable (%p)", ({ binding, value }) => {
+test.each(testCases)("in variable declaration from const variable (%j)", ({ binding, value }) => {
     util.testFunction`
         let ${allBindings};
         {
@@ -96,7 +96,7 @@ test.each(testCases)("in variable declaration from const variable (%p)", ({ bind
    `.expectToMatchJsResult();
 });
 
-test.each(testCases)("in variable declaration from this (%p)", ({ binding, value }) => {
+test.each(testCases)("in variable declaration from this (%j)", ({ binding, value }) => {
     util.testFunction`
         let ${allBindings};
         function test(this: any) {
@@ -107,7 +107,7 @@ test.each(testCases)("in variable declaration from this (%p)", ({ binding, value
     `.expectToMatchJsResult();
 });
 
-test.each(testCases)("in exported variable declaration (%p)", ({ binding, value }) => {
+test.each(testCases)("in exported variable declaration (%j)", ({ binding, value }) => {
     util.testModule`
         export const ${binding} = ${value};
     `.expectToMatchJsResult();
@@ -125,7 +125,7 @@ const assignmentTestCases = [
     { binding: "{ x: { [(3).toString()]: y } }", value: "{ x: { [(3).toString()]: true } }" },
 ];
 
-test.each(assignmentTestCases)("in assignment expression (%p)", ({ binding, value }) => {
+test.each(assignmentTestCases)("in assignment expression (%j)", ({ binding, value }) => {
     util.testFunction`
         let ${allBindings};
         const obj = { prop: false };
@@ -134,7 +134,7 @@ test.each(assignmentTestCases)("in assignment expression (%p)", ({ binding, valu
     `.expectToMatchJsResult();
 });
 
-test.each(assignmentTestCases)("in assignment expression from const variable (%p)", ({ binding, value }) => {
+test.each(assignmentTestCases)("in assignment expression from const variable (%j)", ({ binding, value }) => {
     util.testFunction`
         let ${allBindings};
         const obj = { prop: false };
@@ -144,7 +144,7 @@ test.each(assignmentTestCases)("in assignment expression from const variable (%p
     `.expectToMatchJsResult();
 });
 
-test.each(assignmentTestCases)("in assignment expression from this (%p)", ({ binding, value }) => {
+test.each(assignmentTestCases)("in assignment expression from this (%j)", ({ binding, value }) => {
     util.testFunction`
         let ${allBindings};
         const obj = { prop: false };
@@ -183,7 +183,7 @@ test.each([
         .expectToEqual("bar");
 });
 
-test.each(testCases)("forof variable declaration binding patterns (%p)", ({ binding, value }) => {
+test.each(testCases)("forof variable declaration binding patterns (%j)", ({ binding, value }) => {
     util.testFunction`
         let ${allBindings};
         for (const ${binding} of [${value} as any]) {

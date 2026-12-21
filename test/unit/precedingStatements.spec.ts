@@ -21,7 +21,7 @@ const shortCircuitTests: Array<{ operator: string; testValue: unknown }> = [
     { operator: "??=", testValue: null },
 ];
 
-test.each(shortCircuitTests)("short circuit operator (%p)", ({ operator, testValue }) => {
+test.each(shortCircuitTests)("short circuit operator (%j)", ({ operator, testValue }) => {
     util.testFunction`
         let x: unknown = ${testValue};
         let y = 1;
@@ -30,7 +30,7 @@ test.each(shortCircuitTests)("short circuit operator (%p)", ({ operator, testVal
     `.expectToMatchJsResult();
 });
 
-test.each(shortCircuitTests)("short circuit operator on property (%p)", ({ operator, testValue }) => {
+test.each(shortCircuitTests)("short circuit operator on property (%j)", ({ operator, testValue }) => {
     util.testFunction`
         let x: { foo: unknown } = { foo: ${testValue} };
         let y = 1;
@@ -39,7 +39,7 @@ test.each(shortCircuitTests)("short circuit operator on property (%p)", ({ opera
     `.expectToMatchJsResult();
 });
 
-test.each([true, false])("ternary operator (%p)", condition => {
+test.each([true, false])("ternary operator (%j)", condition => {
     util.testFunction`
         let a = 0, b = 0;
         let condition: boolean = ${condition};
@@ -70,7 +70,7 @@ describe("execution order", () => {
         "i, ...([1, i++, 2] as any), i++",
     ];
 
-    test.each(sequenceTests)("array literal ([%p])", sequence => {
+    test.each(sequenceTests)("array literal ([%j])", sequence => {
         util.testFunction`
             const a = [7, 8, 9];
             let i = 0;
@@ -79,7 +79,7 @@ describe("execution order", () => {
         `.expectToMatchJsResult();
     });
 
-    test.each(sequenceTests)("function arguments (foo(%p))", sequence => {
+    test.each(sequenceTests)("function arguments (foo(%j))", sequence => {
         util.testFunction`
             const a = [7, 8, 9];
             let i = 0;
@@ -97,7 +97,7 @@ describe("execution order", () => {
         "{a: i, ...[i], b: i++}",
         "{a: i, ...[i++], b: i++}",
         "{a: i, ...o, b: i++, ...[i], ...{c: i++}, d: i++}",
-    ])("object literal (%p)", literal => {
+    ])("object literal (%j)", literal => {
         util.testFunction`
             const o = {a: "A", b: "B", c: "C"};
             let i = 0;

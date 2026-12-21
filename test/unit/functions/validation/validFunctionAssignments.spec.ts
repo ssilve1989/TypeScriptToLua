@@ -16,7 +16,7 @@ import {
     validTestMethodCasts,
 } from "./functionPermutations";
 
-test.each(validTestFunctionAssignments)("Valid function variable declaration (%p)", (testFunction, functionType) => {
+test.each(validTestFunctionAssignments)("Valid function variable declaration (%j)", (testFunction, functionType) => {
     util.testFunction`
         const fn: ${functionType} = ${testFunction.value};
         return fn("foobar");
@@ -25,7 +25,7 @@ test.each(validTestFunctionAssignments)("Valid function variable declaration (%p
         .expectToMatchJsResult();
 });
 
-test.each(validTestMethodAssignments)("Valid object wit method declaration (%p, %p)", (testFunction, functionType) => {
+test.each(validTestMethodAssignments)("Valid object wit method declaration (%j, %j)", (testFunction, functionType) => {
     util.testFunction`
         const obj: { fn: ${functionType} } = {fn: ${testFunction.value}};
         return obj.fn("foobar");
@@ -34,7 +34,7 @@ test.each(validTestMethodAssignments)("Valid object wit method declaration (%p, 
         .expectToMatchJsResult();
 });
 
-test.each(validTestFunctionAssignments)("Valid function assignment (%p)", (testFunction, functionType) => {
+test.each(validTestFunctionAssignments)("Valid function assignment (%j)", (testFunction, functionType) => {
     util.testFunction`
         let fn: ${functionType};
         fn = ${testFunction.value};
@@ -44,7 +44,7 @@ test.each(validTestFunctionAssignments)("Valid function assignment (%p)", (testF
         .expectToMatchJsResult();
 });
 
-test.each(validTestFunctionCasts)("Valid function assignment with cast (%p)", (testFunction, castedFunction) => {
+test.each(validTestFunctionCasts)("Valid function assignment with cast (%j)", (testFunction, castedFunction) => {
     util.testFunction`
         let fn: typeof ${testFunction.value};
         fn = ${castedFunction};
@@ -55,7 +55,7 @@ test.each(validTestFunctionCasts)("Valid function assignment with cast (%p)", (t
 });
 
 test.each(validTestMethodCasts)(
-    "Valid object with method assignment with cast (%p, %p)",
+    "Valid object with method assignment with cast (%j, %j)",
     (testFunction, castedFunction) => {
         util.testFunction`
             let obj: { fn: typeof ${testFunction.value} };
@@ -67,7 +67,7 @@ test.each(validTestMethodCasts)(
     }
 );
 
-test.each(validTestFunctionAssignments)("Valid function argument (%p)", (testFunction, functionType) => {
+test.each(validTestFunctionAssignments)("Valid function argument (%j)", (testFunction, functionType) => {
     util.testFunction`
         function takesFunction(fn: ${functionType}) {
             return fn("foobar");
@@ -78,7 +78,7 @@ test.each(validTestFunctionAssignments)("Valid function argument (%p)", (testFun
         .expectToMatchJsResult();
 });
 
-test.each(validTestMethodAssignments)("Valid object with method argument (%p, %p)", (testFunction, functionType) => {
+test.each(validTestMethodAssignments)("Valid object with method argument (%j, %j)", (testFunction, functionType) => {
     util.testFunction`
         function takesObjectWithMethod(obj: { fn: ${functionType} }) {
             return obj.fn("foobar");
@@ -99,7 +99,7 @@ test("Valid lua lib function argument", () => {
     `.expectToMatchJsResult();
 });
 
-test.each(validTestFunctionCasts)("Valid function argument with cast (%p)", (testFunction, castedFunction) => {
+test.each(validTestFunctionCasts)("Valid function argument with cast (%j)", (testFunction, castedFunction) => {
     util.testFunction`
         function takesFunction(fn: typeof ${testFunction.value}) {
             return fn("foobar");
@@ -121,7 +121,7 @@ test.each([
     ...selfTestFunctionExpressions.map((f): TestFunctionAssignment => [f, anonTestFunctionType]),
     ...selfTestFunctionExpressions.map((f): TestFunctionAssignment => [f, selfTestFunctionType]),
     ...noSelfTestFunctionExpressions.map((f): TestFunctionAssignment => [f, noSelfTestFunctionType]),
-])("Valid function generic argument (%p)", (testFunction, functionType) => {
+])("Valid function generic argument (%j)", (testFunction, functionType) => {
     util.testFunction`
         function takesFunction<T extends ${functionType}>(fn: T) {
             return fn("foobar");
@@ -136,7 +136,7 @@ test.each([
     ...anonTestFunctionExpressions.map((f): [TestFunction, string[]] => [f, ["0", "'foobar'"]]),
     ...selfTestFunctionExpressions.map((f): [TestFunction, string[]] => [f, ["0", "'foobar'"]]),
     ...noSelfTestFunctionExpressions.map((f): [TestFunction, string[]] => [f, ["'foobar'"]]),
-])("Valid function expression argument with no signature (%p, %p)", (testFunction, args) => {
+])("Valid function expression argument with no signature (%j, %j)", (testFunction, args) => {
     util.testFunction`
         const takesFunction: any = (fn: (this: void, ...args: any[]) => any, ...args: any[]) => {
             return fn(...args);
@@ -147,7 +147,7 @@ test.each([
         .expectToEqual("foobar");
 });
 
-test.each(validTestFunctionAssignments)("Valid function return (%p)", (testFunction, functionType) => {
+test.each(validTestFunctionAssignments)("Valid function return (%j)", (testFunction, functionType) => {
     util.testFunction`
         function returnsFunction(): ${functionType} {
             return ${testFunction.value};
@@ -159,7 +159,7 @@ test.each(validTestFunctionAssignments)("Valid function return (%p)", (testFunct
         .expectToMatchJsResult();
 });
 
-test.each(validTestFunctionCasts)("Valid function return with cast (%p)", (testFunction, castedFunction) => {
+test.each(validTestFunctionCasts)("Valid function return with cast (%j)", (testFunction, castedFunction) => {
     util.testFunction`
         function returnsFunction(): typeof ${testFunction.value} {
             return ${castedFunction};
@@ -222,7 +222,7 @@ test.each([
     { assignType: "{(this: any, s: string): string}", args: ["foo"] },
     { assignType: "(this: any, s1: string, s2: string) => string", args: ["foo", "baz"] },
     { assignType: "{(this: any, s1: string, s2: string): string}", args: ["foo", "baz"] },
-])("Valid function overload assignment (%p)", ({ assignType, args }) => {
+])("Valid function overload assignment (%j)", ({ assignType, args }) => {
     util.testFunction`
         interface O {
             (s1: string, s2: string): string;

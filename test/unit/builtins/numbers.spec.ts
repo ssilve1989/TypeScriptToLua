@@ -35,19 +35,19 @@ const restCases = [true, false, "", " ", "\t", "\n", "foo", {}];
 const cases = [...numberCases, ...stringCases, ...restCases];
 
 describe("Number", () => {
-    test.each(cases)("constructor(%p)", value => {
+    test.each(cases)("constructor(%j)", value => {
         util.testExpressionTemplate`Number(${value})`.expectToMatchJsResult();
     });
 
-    test.each(cases)("isNaN(%p)", value => {
+    test.each(cases)("isNaN(%j)", value => {
         util.testExpressionTemplate`Number.isNaN(${value} as any)`.expectToMatchJsResult();
     });
 
-    test.each(cases)("isFinite(%p)", value => {
+    test.each(cases)("isFinite(%j)", value => {
         util.testExpressionTemplate`Number.isFinite(${value} as any)`.expectToMatchJsResult();
     });
 
-    test.each(cases)("isInteger(%p)", value => {
+    test.each(cases)("isInteger(%j)", value => {
         util.testExpressionTemplate`Number.isInteger(${value} as any)`.expectToMatchJsResult();
     });
 });
@@ -56,7 +56,7 @@ const toStringRadixes = [undefined, 10, 2, 8, 9, 16, 17, 36, 36.9];
 const toStringValues = [-1, 0, 1, 1.5, 1024, 1.2];
 const toStringPairs = toStringValues.flatMap(value => toStringRadixes.map(radix => [value, radix] as const));
 
-test.each(toStringPairs)("(%p).toString(%p)", (value, radix) => {
+test.each(toStringPairs)("(%j).toString(%j)", (value, radix) => {
     util.testExpressionTemplate`(${value}).toString(${radix})`.expectToMatchJsResult();
 });
 
@@ -64,7 +64,7 @@ test.each([
     [NaN, "(0/0)"],
     [Infinity, "(1/0)"],
     [-Infinity, "(-(1/0))"],
-])("%p.toString(2)", (value, luaNativeSpecialNum) => {
+])("%j.toString(2)", (value, luaNativeSpecialNum) => {
     // Need to get the actual lua tostring version of inf/nan
     // this is platform dependent so we can/should not hardcode it
     const luaNativeSpecialNumString = util.testExpression`${luaNativeSpecialNum}.toString()`.getLuaExecutionResult();
@@ -77,7 +77,7 @@ const toFixedFractions = [undefined, 0, 1, 2, Math.PI, 5, 99];
 // 1.5, 1.25 and 1.125 fails as rounding differ
 const toFixedValues = [-1, 0, 1, Math.PI, -1.1234, -9.99e19, 1e22];
 const toFixedPairs = toFixedValues.flatMap(value => toFixedFractions.map(frac => [value, frac] as const));
-test.each(toFixedPairs)("(%p).toFixed(%p)", (value, frac) => {
+test.each(toFixedPairs)("(%j).toFixed(%j)", (value, frac) => {
     util.testExpressionTemplate`(${value}).toFixed(${frac})`.expectToMatchJsResult();
 });
 
@@ -85,7 +85,7 @@ test.each([
     [NaN, "(0/0)"],
     [Infinity, "(1/0)"],
     [-Infinity, "(-(1/0))"],
-])("%p.toFixed(2)", (value, luaNativeSpecialNum) => {
+])("%j.toFixed(2)", (value, luaNativeSpecialNum) => {
     // Need to get the actual lua tostring version of inf/nan
     // this is platform dependent so we can/should not hardcode it
     const luaNativeSpecialNumString = util.testExpression`${luaNativeSpecialNum}.toString()`.getLuaExecutionResult();
@@ -93,11 +93,11 @@ test.each([
     util.testExpressionTemplate`(${value}).toFixed(2)`.expectToEqual(luaNativeSpecialNumString);
 });
 
-test.each(cases)("isNaN(%p)", value => {
+test.each(cases)("isNaN(%j)", value => {
     util.testExpressionTemplate`isNaN(${value} as any)`.expectToMatchJsResult();
 });
 
-test.each(cases)("isFinite(%p)", value => {
+test.each(cases)("isFinite(%j)", value => {
     util.testExpressionTemplate`isFinite(${value} as any)`.expectToMatchJsResult();
 });
 
@@ -149,7 +149,7 @@ test.each([
     { numberString: "100010101101", base: 2 },
     { numberString: "-100010101101", base: 2 },
     { numberString: "3F", base: 16 },
-])("parseInt with base (%p)", ({ numberString, base }) => {
+])("parseInt with base (%j)", ({ numberString, base }) => {
     util.testExpression`parseInt("${numberString}", ${base})`.expectToMatchJsResult();
 });
 
@@ -157,7 +157,7 @@ test.each(["0x4A", "-0x42", "0X42", "    0x391", "  -0x8F"])("parseInt detects h
     util.testExpression`parseInt("${numberString}")`.expectToMatchJsResult();
 });
 
-test.each([1, 37, -100])("parseInt with invalid base (%p)", base => {
+test.each([1, 37, -100])("parseInt with invalid base (%j)", base => {
     util.testExpression`parseInt("11111", ${base})`.expectToMatchJsResult();
 });
 
@@ -165,7 +165,7 @@ test.each([
     { numberString: "36px", base: 8 },
     { numberString: "10001010110231", base: 2 },
     { numberString: "3Fcolor", base: 16 },
-])("parseInt with base and trailing text (%p)", ({ numberString, base }) => {
+])("parseInt with base and trailing text (%j)", ({ numberString, base }) => {
     util.testExpression`parseInt("${numberString}", ${base})`.expectToMatchJsResult();
 });
 
@@ -179,7 +179,7 @@ test.each([
     { numberString: "100010101101", base: 2 },
     { numberString: "-100010101101", base: 2 },
     { numberString: "3F", base: 16 },
-])("Number.parseInt with base (%p)", ({ numberString, base }) => {
+])("Number.parseInt with base (%j)", ({ numberString, base }) => {
     util.testExpression`Number.parseInt("${numberString}", ${base})`.expectToMatchJsResult();
 });
 
@@ -187,7 +187,7 @@ test.each(["0x4A", "-0x42", "0X42", "    0x391", "  -0x8F"])("Number.parseInt de
     util.testExpression`Number.parseInt("${numberString}")`.expectToMatchJsResult();
 });
 
-test.each([1, 37, -100])("Number.parseInt with invalid base (%p)", base => {
+test.each([1, 37, -100])("Number.parseInt with invalid base (%j)", base => {
     util.testExpression`Number.parseInt("11111", ${base})`.expectToMatchJsResult();
 });
 
@@ -195,7 +195,7 @@ test.each([
     { numberString: "36px", base: 8 },
     { numberString: "10001010110231", base: 2 },
     { numberString: "3Fcolor", base: 16 },
-])("Number.parseInt with base and trailing text (%p)", ({ numberString, base }) => {
+])("Number.parseInt with base and trailing text (%j)", ({ numberString, base }) => {
     util.testExpression`Number.parseInt("${numberString}", ${base})`.expectToMatchJsResult();
 });
 
@@ -220,13 +220,13 @@ describe.each(["parseFloat", "Number.parseFloat"])("%s handles sign, leading dot
         ".",
         "+",
         "-.e1",
-    ])("(%p)", numberString => {
+    ])("(%j)", numberString => {
         util.testExpression`${parseFunction}("${numberString}")`.expectToMatchJsResult();
     });
 });
 
 describe.each(["parseInt", "Number.parseInt"])("%s handles sign, prefix and radix", parseFunction => {
-    test.each(["+7", "  +42px", "+0x1F", "+", "+-1"])("plus sign (%p)", numberString => {
+    test.each(["+7", "  +42px", "+0x1F", "+", "+-1"])("plus sign (%j)", numberString => {
         util.testExpression`${parseFunction}("${numberString}")`.expectToMatchJsResult();
     });
 
@@ -241,13 +241,13 @@ describe.each(["parseInt", "Number.parseInt"])("%s handles sign, prefix and radi
         { numberString: "0x1f", base: 10 },
         { numberString: "12", base: 0 },
         { numberString: "0x1f", base: 0 },
-    ])("(%p)", ({ numberString, base }) => {
+    ])("(%j)", ({ numberString, base }) => {
         util.testExpression`${parseFunction}("${numberString}", ${base})`.expectToMatchJsResult();
     });
 });
 
 // Issue #1218: https://github.com/TypeScriptToLua/TypeScriptToLua/issues/1218
-test.each(["42", "undefined"])("prototype call on nullable number (%p)", value => {
+test.each(["42", "undefined"])("prototype call on nullable number (%j)", value => {
     util.testFunction`
         function toString(n?: number) {
             return n?.toString();
@@ -274,7 +274,7 @@ test.each([
     "Number.MAX_SAFE_INTEGER === 2**53 - 1",
     "Number.MAX_SAFE_INTEGER + 1 !== Number.MAX_SAFE_INTEGER",
     "Number.MIN_SAFE_INTEGER - 1 !== Number.MIN_SAFE_INTEGER",
-])("Number constants have correct relative sizes (%p)", comparison => {
+])("Number constants have correct relative sizes (%j)", comparison => {
     util.testExpression(comparison).expectToMatchJsResult();
 });
 

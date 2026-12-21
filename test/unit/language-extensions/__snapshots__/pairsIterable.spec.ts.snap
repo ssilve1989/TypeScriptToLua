@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`invalid LuaPairsIterable without destructuring ("for (const s of testIterable) {}"): code 1`] = `
+exports[`invalid LuaPairsIterable without destructuring ("for (const s of testIterable) {}") > code 1`] = `
 "local ____exports = {}
 function ____exports.__main(self)
     local testIterable = {a1 = "a2", b1 = "b2", c1 = "c2"}
@@ -10,9 +10,9 @@ end
 return ____exports"
 `;
 
-exports[`invalid LuaPairsIterable without destructuring ("for (const s of testIterable) {}"): diagnostics 1`] = `"main.ts(5,20): error TSTL: LuaPairsIterable type must be destructured in a for...of statement."`;
+exports[`invalid LuaPairsIterable without destructuring ("for (const s of testIterable) {}") > diagnostics 1`] = `"main.ts(5,20): error TSTL: LuaPairsIterable type must be destructured in a for...of statement."`;
 
-exports[`invalid LuaPairsIterable without destructuring ("let s; for (s of testIterable) {}"): code 1`] = `
+exports[`invalid LuaPairsIterable without destructuring ("let s; for (s of testIterable) {}") > code 1`] = `
 "local ____exports = {}
 function ____exports.__main(self)
     local testIterable = {a1 = "a2", b1 = "b2", c1 = "c2"}
@@ -23,4 +23,4 @@ end
 return ____exports"
 `;
 
-exports[`invalid LuaPairsIterable without destructuring ("let s; for (s of testIterable) {}"): diagnostics 1`] = `"main.ts(5,21): error TSTL: LuaPairsIterable type must be destructured in a for...of statement."`;
+exports[`invalid LuaPairsIterable without destructuring ("let s; for (s of testIterable) {}") > diagnostics 1`] = `"main.ts(5,21): error TSTL: LuaPairsIterable type must be destructured in a for...of statement."`;

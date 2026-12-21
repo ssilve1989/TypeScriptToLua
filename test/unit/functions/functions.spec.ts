@@ -17,7 +17,7 @@ test("Returning arrow function from arrow function", () => {
     `.expectToMatchJsResult();
 });
 
-test.each(["i++", "i--", "++i", "--i"])("Arrow function unary expression (%p)", lambda => {
+test.each(["i++", "i--", "++i", "--i"])("Arrow function unary expression (%j)", lambda => {
     util.testFunction`
         let i = 10;
         [1,2,3,4,5].forEach(() => ${lambda});
@@ -33,7 +33,7 @@ test.each([
     "(b: number) => a /= b",
     "(b: number) => a **= b",
     "(b: number) => a %= b",
-])("Arrow function assignment (%p)", lambda => {
+])("Arrow function assignment (%j)", lambda => {
     util.testFunction`
             let a = 10;
             let lambda = ${lambda};
@@ -42,7 +42,7 @@ test.each([
         `.expectToMatchJsResult();
 });
 
-test.each([{ args: [] }, { args: [1] }, { args: [1, 2] }])("Arrow default values (%p)", ({ args }) => {
+test.each([{ args: [] }, { args: [1] }, { args: [1, 2] }])("Arrow default values (%j)", ({ args }) => {
     util.testFunction`
         const add = (a = 3, b = 4) => a + b;
         return add(${util.formatCode(...args)});
@@ -71,7 +71,7 @@ test("Function default parameter", () => {
     `.expectToMatchJsResult();
 });
 
-test.each([{ inp: [] }, { inp: [5] }, { inp: [1, 2] }])("Function Default Values (%p)", ({ inp }) => {
+test.each([{ inp: [] }, { inp: [5] }, { inp: [1, 2] }])("Function Default Values (%j)", ({ inp }) => {
     const callArgs = inp.join(",");
 
     util.testFunction(
@@ -112,7 +112,7 @@ test("Function default binding parameter maintains order", () => {
     `.expectToMatchJsResult();
 });
 
-test.each(["undefined", "null"])("Function default parameter with value %p", defaultValue => {
+test.each(["undefined", "null"])("Function default parameter with value %j", defaultValue => {
     util.testFunction`
         function foo(x = ${defaultValue}) {
             return x;
@@ -237,7 +237,7 @@ test.each(functionTypeDeclarations)("function apply without arguments should not
 });
 
 // Issue #1218: https://github.com/TypeScriptToLua/TypeScriptToLua/issues/1218
-test.each(["() => 4", "undefined"])("prototype call on nullable function (%p)", value => {
+test.each(["() => 4", "undefined"])("prototype call on nullable function (%j)", value => {
     util.testFunction`
         function call(f?: () => number) {
             return f?.apply(3);
@@ -264,7 +264,7 @@ test.each([
     "function fn(this: void, x: any, y: any, z: any): void {}",
     "function fnReference(x: any, y: any, z: any): void {} const fn = fnReference;",
     "const wrap = (fn: (...args: any[]) => any) => (...args: any[]) => fn(...args); const fn = wrap((x, y, z) => {});",
-])("function.length (%p)", declaration => {
+])("function.length (%j)", declaration => {
     util.testFunction`
         ${declaration}
         return fn.length;
@@ -272,7 +272,7 @@ test.each([
 });
 
 test.each([tstl.LuaTarget.Lua50, tstl.LuaTarget.Lua51, tstl.LuaTarget.Universal])(
-    "function.length unsupported (%p)",
+    "function.length unsupported (%j)",
     luaTarget => {
         util.testFunction`
             function fn() {}
@@ -337,7 +337,7 @@ test("Object method declaration used with non-null operator (#1266)", () => {
 test.each([
     { args: ["bar"], expected: "foobar" },
     { args: ["baz", "bar"], expected: "bazbar" },
-])("Function overload (%p)", ({ args, expected }) => {
+])("Function overload (%j)", ({ args, expected }) => {
     util.testFunction`
         class O {
             prop = "foo";
@@ -376,7 +376,7 @@ test("Nested Function", () => {
 test.each([
     { s1: "abc", s2: "abc" },
     { s1: "abc", s2: "def" },
-])("Dot vs Colon method call (%p)", ({ s1, s2 }) => {
+])("Dot vs Colon method call (%j)", ({ s1, s2 }) => {
     util.testFunction`
         class MyClass {
             dotMethod(this: void, s: string) {

@@ -96,9 +96,11 @@ export function expectEachVersionExceptJit<T>(
     };
 }
 
-const memoize = (originalFunction: any) => {
+// Legacy decorator: vite's oxc transform cannot lower standard decorators.
+const memoize = (_target: any, _key: string, descriptor: PropertyDescriptor) => {
+    const originalFunction = descriptor.value;
     const memoized = new WeakMap();
-    return function (this: any, ...args: any[]): any {
+    descriptor.value = function (this: any, ...args: any[]): any {
         if (!memoized.has(this)) {
             memoized.set(this, originalFunction.apply(this, args));
         }
