@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { CompilerOptions, LuaTarget } from "../..";
 import { TransformationContext } from "../context";
 import { invalidAmbientIdentifierName } from "./diagnostics";
@@ -84,7 +84,7 @@ export function hasUnsafeSymbolName(
     symbol: ts.Symbol,
     tsOriginal: ts.Identifier
 ): boolean {
-    const isAmbient = symbol.declarations?.some(d => isAmbientNode(d)) ?? false;
+    const isAmbient = ts.getSymbolDeclarations(symbol).some(d => isAmbientNode(d)) ?? false;
 
     // Catch ambient declarations of identifiers with bad names
     if (isAmbient && checkName(context, symbol.name, tsOriginal)) {

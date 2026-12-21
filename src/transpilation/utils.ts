@@ -1,7 +1,7 @@
 import * as path from "path";
 import * as resolve from "resolve";
 import { SourceNode } from "source-map";
-import * as ts from "typescript";
+import * as ts from "../ts";
 // TODO: Don't depend on CLI?
 import * as cliDiagnostics from "../cli/diagnostics";
 import * as lua from "../LuaAST";
@@ -57,19 +57,26 @@ export function resolvePlugin(
         return { error: diagnosticFactories.couldNotResolveFrom(kind, query, basedir) };
     }
 
-    const hasNoRequireHook = require.extensions[".ts"] === undefined;
-    if (hasNoRequireHook && (resolved.endsWith(".ts") || resolved.endsWith(".tsx"))) {
-        try {
-            const tsNodePath = resolve.sync("ts-node", { basedir: getTstlDirectory() });
-            const tsNode: typeof import("ts-node") = require(tsNodePath);
-            tsNode.register({ transpileOnly: true });
-        } catch (err) {
-            if (!isModuleNotFoundError(err)) throw err;
-            return { error: diagnosticFactories.toLoadItShouldBeTranspiled(kind, query) };
+    let commonjsModule: any;
+    try {
+        commonjsModule = require(resolved);
+    } catch (firstErr: any) {
+        if (resolved.endsWith(".ts") || resolved.endsWith(".tsx")) {
+            try {
+                const tsNodePath = resolve.sync("ts-node", { basedir: getTstlDirectory() });
+                const tsNode: { register(options?: { transpileOnly?: boolean }): void } = require(tsNodePath);
+                tsNode.register({ transpileOnly: true });
+                commonjsModule = require(resolved);
+            } catch (err) {
+                if (!isModuleNotFoundError(err)) {
+                    return { error: diagnosticFactories.toLoadItShouldBeTranspiled(kind, query) };
+                }
+                return { error: diagnosticFactories.toLoadItShouldBeTranspiled(kind, query) };
+            }
+        } else {
+            throw firstErr;
         }
     }
-
-    const commonjsModule = require(resolved);
     const factoryModule = commonjsModule.__esModule ? commonjsModule : { default: commonjsModule };
     const result = factoryModule[importName];
     if (result === undefined) {

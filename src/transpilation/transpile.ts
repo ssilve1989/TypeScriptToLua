@@ -1,18 +1,17 @@
 import * as path from "path";
-import * as ts from "typescript";
+import * as ts from "../ts";
 import { CompilerOptions, validateOptions } from "../CompilerOptions";
 import { createPrinter } from "../LuaPrinter";
 import { createVisitorMap, transformSourceFile } from "../transformation";
 import { isNonNull } from "../utils";
 import { Plugin } from "./plugins";
-import { getTransformers } from "./transformers";
+import { applyCustomTransformers, loadTransformersFromOptions } from "./transformers";
 import { EmitHost, ProcessedFile } from "./utils";
 import * as performance from "../measure-performance";
 
 export interface TranspileOptions {
     program: ts.Program;
     sourceFiles?: ts.SourceFile[];
-    customTransformers?: ts.CustomTransformers;
     plugins?: Plugin[];
 }
 
@@ -24,7 +23,7 @@ export interface TranspileResult {
 export function getProgramTranspileResult(
     emitHost: EmitHost,
     writeFileResult: ts.WriteFileCallback,
-    { program, sourceFiles: targetSourceFiles, customTransformers = {}, plugins = [] }: TranspileOptions
+    { program, sourceFiles: targetSourceFiles, plugins = [] }: TranspileOptions
 ): TranspileResult {
     performance.startSection("beforeTransform");
 
@@ -35,19 +34,22 @@ export function getProgramTranspileResult(
     }
 
     const diagnostics = validateOptions(options);
-    let transpiledFiles: ProcessedFile[] = [];
+    const transformersFromOptions = loadTransformersFromOptions(program, diagnostics);
+    const customSourceTransformers = [...transformersFromOptions.before, ...transformersFromOptions.after];
+
+    const transpiledFiles: ProcessedFile[] = [];
 
     if (options.noEmitOnError) {
         const preEmitDiagnostics = [
             ...diagnostics,
-            ...program.getOptionsDiagnostics(),
+            ...program.getProgramDiagnostics(),
             ...program.getGlobalDiagnostics(),
         ];
 
         if (targetSourceFiles) {
             for (const sourceFile of targetSourceFiles) {
-                preEmitDiagnostics.push(...program.getSyntacticDiagnostics(sourceFile));
-                preEmitDiagnostics.push(...program.getSemanticDiagnostics(sourceFile));
+                preEmitDiagnostics.push(...program.getSyntacticDiagnostics(sourceFile.fileName));
+                preEmitDiagnostics.push(...program.getSemanticDiagnostics(sourceFile.fileName));
             }
         } else {
             preEmitDiagnostics.push(...program.getSyntacticDiagnostics());
@@ -81,7 +83,12 @@ export function getProgramTranspileResult(
 
         performance.startSection("transpile");
 
-        const { file, diagnostics: transformDiagnostics } = transformSourceFile(program, sourceFile, visitorMap);
+        const transformedSourceFile = applyCustomTransformers(sourceFile, program, customSourceTransformers);
+        const { file, diagnostics: transformDiagnostics } = transformSourceFile(
+            program,
+            transformedSourceFile,
+            visitorMap
+        );
         diagnostics.push(...transformDiagnostics);
 
         performance.endSection("transpile");
@@ -103,55 +110,51 @@ export function getProgramTranspileResult(
         }
     };
 
-    const transformers = getTransformers(program, diagnostics, customTransformers, processSourceFile);
-
-    const isEmittableJsonFile = (sourceFile: ts.SourceFile) =>
-        sourceFile.flags & ts.NodeFlags.JsonFile &&
-        !options.emitDeclarationOnly &&
+    const isEmittableSourceFile = (sourceFile: ts.SourceFile) =>
+        !sourceFile.isDeclarationFile &&
+        !program.isSourceFileDefaultLibrary(sourceFile) &&
         !program.isSourceFileFromExternalLibrary(sourceFile);
 
-    // We always have to run transformers to get diagnostics
-    const oldNoEmit = options.noEmit;
-    options.noEmit = false;
-
-    const writeFile: ts.WriteFileCallback = (fileName, ...rest) => {
-        if (!fileName.endsWith(".js") && !fileName.endsWith(".js.map") && !fileName.endsWith(".json")) {
-            writeFileResult(fileName, ...rest);
-        }
-    };
+    const filesToProcess = targetSourceFiles ?? ts.getProgramSourceFiles(program).filter(isEmittableSourceFile);
 
     performance.endSection("beforeTransform");
 
-    if (targetSourceFiles) {
-        for (const file of targetSourceFiles) {
-            if (isEmittableJsonFile(file)) {
+    const declarationTargets: string[] = [];
+    for (const file of filesToProcess) {
+        const isJson = (file.flags & ts.NodeFlags.JsonFile) !== 0;
+        if (isJson) {
+            if (!options.emitDeclarationOnly) {
                 processSourceFile(file);
-            } else {
-                diagnostics.push(...program.emit(file, writeFile, undefined, false, transformers).diagnostics);
+            }
+        } else {
+            processSourceFile(file);
+            if ((options.declaration || options.composite) && !options.noEmit) {
+                declarationTargets.push(file.fileName);
             }
         }
-    } else {
-        diagnostics.push(...program.emit(undefined, writeFile, undefined, false, transformers).diagnostics);
+    }
 
-        // JSON files don't get through transformers and aren't written when outDir is the same as rootDir
-        program.getSourceFiles().filter(isEmittableJsonFile).forEach(processSourceFile);
+    if (declarationTargets.length > 0) {
+        const declEmit = program.getDeclarationEmit(declarationTargets);
+        diagnostics.push(...declEmit.diagnostics);
+        const emitBOM = options.emitBOM ?? false;
+        for (const [fileName, outputFile] of declEmit.outputFiles) {
+            const text =
+                options.noImplicitSelf && fileName.endsWith(".d.ts")
+                    ? `/** @noSelfInFile */\n${outputFile.text}`
+                    : outputFile.text;
+            const sf = outputFile.sourceFileName ? program.getSourceFile(outputFile.sourceFileName) : undefined;
+            writeFileResult(fileName, text, emitBOM, undefined, sf ? [sf] : undefined);
+        }
     }
 
     performance.startSection("afterPrint");
-
-    options.noEmit = oldNoEmit;
-
-    if (options.noEmit || (options.noEmitOnError && diagnostics.length > 0)) {
-        transpiledFiles = [];
-    }
-
     for (const plugin of plugins) {
         if (plugin.afterPrint) {
             const pluginDiagnostics = plugin.afterPrint(program, options, emitHost, transpiledFiles) ?? [];
             diagnostics.push(...pluginDiagnostics);
         }
     }
-
     performance.endSection("afterPrint");
 
     return { diagnostics, transpiledFiles };

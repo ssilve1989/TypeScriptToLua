@@ -1,39 +1,24 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { TransformationContext } from "../context";
 import { LuaLibFeature, importLuaLibFeature } from "../utils/lualib";
 
-export function usingTransformer(context: TransformationContext): ts.TransformerFactory<ts.SourceFile> {
-    return ctx => sourceFile => {
-        function visit(node: ts.Node): ts.Node {
-            if (ts.isBlock(node) || ts.isSourceFile(node)) {
-                const [hasUsings, newStatements] = transformBlockWithUsing(context, node.statements, node);
-                if (hasUsings) {
-                    // Recurse visitor into updated block to find further usings
-                    const updatedBlock = ts.isBlock(node)
-                        ? ts.factory.updateBlock(node, newStatements)
-                        : ts.factory.updateSourceFile(node, newStatements);
-                    const result = ts.visitEachChild(updatedBlock, visit, ctx);
-
-                    // Set all the synthetic node parents to something that makes sense
-                    const parent: ts.Node[] = [updatedBlock];
-                    function setParent(node2: ts.Node): ts.Node {
-                        ts.setParent(node2, parent[parent.length - 1]);
-                        parent.push(node2);
-                        ts.visitEachChild(node2, setParent, ctx);
-                        parent.pop();
-                        return node2;
-                    }
-                    ts.visitEachChild(updatedBlock, setParent, ctx);
-                    ts.setParent(updatedBlock, node.parent);
-
-                    return result;
-                }
+export function transformUsingStatements(context: TransformationContext, sourceFile: ts.SourceFile): ts.SourceFile {
+    function visit(node: ts.Node): ts.Node {
+        if (ts.isBlock(node) || ts.isSourceFile(node)) {
+            const [hasUsings, newStatements] = transformBlockWithUsing(context, node.statements, node);
+            if (hasUsings) {
+                const updatedBlock = ts.isBlock(node)
+                    ? ts.factory.updateBlock(node, newStatements)
+                    : ts.factory.updateSourceFile(node, newStatements);
+                const result = ts.visitEachChild(updatedBlock, visit);
+                ts.linkSyntheticParents(result, node.parent);
+                return result;
             }
-            return ts.visitEachChild(node, visit, ctx);
         }
-        const transformedSourceFile = ts.visitEachChild(sourceFile, visit, ctx);
-        return visit(transformedSourceFile) as ts.SourceFile;
-    };
+        return ts.visitEachChild(node, visit);
+    }
+    const transformedSourceFile = ts.visitEachChild(sourceFile, visit);
+    return visit(transformedSourceFile) as ts.SourceFile;
 }
 
 function isUsingDeclarationList(node: ts.Node): node is ts.VariableStatement {
@@ -58,14 +43,11 @@ function transformBlockWithUsing(
                 importLuaLibFeature(context, LuaLibFeature.Using);
             }
 
-            // Make declared using variables callback function parameters
             const variableNames = statement.declarationList.declarations.map(d =>
                 ts.factory.createParameterDeclaration(undefined, undefined, d.name)
             );
-            // Add this: void as first parameter
-            variableNames.unshift(createThisVoidParameter(context.checker));
+            variableNames.unshift(createThisVoidParameter());
 
-            // Put all following statements in the callback body
             const followingStatements = statements.slice(i + 1);
             const [followingHasUsings, replacedFollowingStatements] = transformBlockWithUsing(
                 context,
@@ -77,17 +59,15 @@ function transformBlockWithUsing(
             );
 
             const callback = ts.factory.createFunctionExpression(
-                // Put async keyword in front of callback when we are in an async using
                 isAwaitUsing ? [ts.factory.createModifier(ts.SyntaxKind.AsyncKeyword)] : undefined,
                 undefined,
                 undefined,
                 undefined,
                 variableNames,
-                ts.factory.createKeywordTypeNode(ts.SyntaxKind.AnyKeyword), // Required for TS to not freak out trying to infer the type of synthetic nodes
+                ts.factory.createKeywordTypeNode(ts.SyntaxKind.AnyKeyword),
                 callbackBody
             );
 
-            // Replace using variable list with call to lualib function with callback and followed by all variable initializers
             const functionIdentifier = ts.factory.createIdentifier(isAwaitUsing ? "__TS__UsingAsync" : "__TS__Using");
             let call: ts.Expression = ts.factory.createCallExpression(
                 functionIdentifier,
@@ -100,20 +80,17 @@ function transformBlockWithUsing(
                 ]
             );
 
-            // If this is an 'await using ...', add an await statement here
             if (isAwaitUsing) {
                 call = ts.factory.createAwaitExpression(call);
             }
 
             if (ts.isSourceFile(block)) {
-                // If block is a sourcefile, don't insert a return statement into root code
                 newStatements.push(ts.factory.createExpressionStatement(call));
             } else if (
                 block.parent &&
                 ts.isBlock(block.parent) &&
                 block.parent.statements[block.parent.statements.length - 1] !== block
             ) {
-                // If this is a free-standing block in a function (not the last statement), dont return the value
                 newStatements.push(ts.factory.createExpressionStatement(call));
             } else {
                 newStatements.push(ts.factory.createReturnStatement(call));
@@ -127,8 +104,8 @@ function transformBlockWithUsing(
     return [false];
 }
 
-function createThisVoidParameter(checker: ts.TypeChecker) {
-    const voidType = checker.typeToTypeNode(checker.getVoidType(), undefined, undefined);
+function createThisVoidParameter() {
+    const voidType = ts.factory.createKeywordTypeNode(ts.SyntaxKind.VoidKeyword);
     return ts.factory.createParameterDeclaration(
         undefined,
         undefined,

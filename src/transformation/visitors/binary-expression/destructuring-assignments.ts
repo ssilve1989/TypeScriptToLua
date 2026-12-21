@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import { transformBinaryOperation } from ".";
 import * as lua from "../../../LuaAST";
 import { assertNever, cast } from "../../../utils";
@@ -42,7 +42,7 @@ export function transformDestructuringAssignment(
     root: lua.Expression,
     rightHasPrecedingStatements: boolean
 ): lua.Statement[] {
-    return transformAssignmentPattern(context, node.left, root, rightHasPrecedingStatements);
+    return transformAssignmentPattern(context, node.left as ts.AssignmentPattern, root, rightHasPrecedingStatements);
 }
 
 export function transformAssignmentPattern(
@@ -200,11 +200,12 @@ function transformShorthandPropertyAssignment(
     root: lua.Expression
 ): lua.Statement[] {
     const result: lua.Statement[] = [];
-    const assignmentVariableName = transformAssignmentLeftHandSideExpression(context, node.name);
-    const extractionIndex = lua.createStringLiteral(node.name.text);
+    const name = node.name as ts.Identifier;
+    const assignmentVariableName = transformAssignmentLeftHandSideExpression(context, name);
+    const extractionIndex = lua.createStringLiteral(name.text);
     const variableExtractionAssignmentStatements = transformAssignment(
         context,
-        node.name,
+        name,
         lua.createTableIndexExpression(root, extractionIndex)
     );
 
@@ -221,7 +222,7 @@ function transformShorthandPropertyAssignment(
             lua.SyntaxKind.EqualityOperator
         );
 
-        const assignmentStatements = transformAssignment(context, node.name, defaultInitializer);
+        const assignmentStatements = transformAssignment(context, name, defaultInitializer);
 
         const ifBlock = lua.createBlock(assignmentStatements);
 

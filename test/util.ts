@@ -5,7 +5,7 @@ import * as fs from "fs";
 import { stringify } from "javascript-stringify";
 import * as path from "path";
 import * as prettyFormat from "pretty-format";
-import * as ts from "typescript";
+import * as ts from "../src/ts";
 import * as vm from "vm";
 import * as tstl from "../src";
 import { createEmitOutputCollector } from "../src/transpilation/output-collector";
@@ -120,6 +120,13 @@ export class ExecutionError extends Error {
 
 export type ExecutableTranspiledFile = tstl.TranspiledFile & { lua: string; luaSourceMap: string };
 export type TapCallback = (builder: TestBuilder) => void;
+const activeTestPrograms: ts.Program[] = [];
+export function disposeAllTestPrograms(): void {
+    while (activeTestPrograms.length > 0) {
+        ts.disposeProgram(activeTestPrograms.pop()!);
+    }
+}
+
 export abstract class TestBuilder {
     constructor(protected _tsCode: string) {}
 
@@ -230,16 +237,29 @@ export abstract class TestBuilder {
             Object.entries(this.extraFiles).filter(([fileName]) => !fileName.endsWith(".lua"))
         );
 
-        return tstl.createVirtualProgram({ ...nonLuaExtraFiles, [this.mainFileName]: this.getTsCode() }, this.options);
+        const prog = tstl.createVirtualProgram(
+            { ...nonLuaExtraFiles, [this.mainFileName]: this.getTsCode() },
+            this.options
+        );
+        activeTestPrograms.push(prog);
+        return prog;
     }
 
     private getEmitHost(): EmitHost {
         return {
-            fileExists: (path: string) => normalizeSlashes(path) in this.extraFiles,
-            directoryExists: (path: string) =>
-                Object.keys(this.extraFiles).some(f => f.startsWith(normalizeSlashes(path))),
+            fileExists: (p: string) => {
+                const n = normalizeSlashes(p);
+                return n in this.extraFiles || n.replace(/^\//, "") in this.extraFiles;
+            },
+            directoryExists: (p: string) => {
+                const n = normalizeSlashes(p).replace(/^\//, "");
+                return Object.keys(this.extraFiles).some(f => f.startsWith(n));
+            },
             getCurrentDirectory: () => ".",
-            readFile: (path: string) => this.extraFiles[normalizeSlashes(path)] ?? ts.sys.readFile(path),
+            readFile: (p: string) => {
+                const n = normalizeSlashes(p);
+                return this.extraFiles[n] ?? this.extraFiles[n.replace(/^\//, "")] ?? ts.sys.readFile(p);
+            },
             writeFile() {},
         };
     }
@@ -257,6 +277,14 @@ export abstract class TestBuilder {
 
         const diagnostics = ts.sortAndDeduplicateDiagnostics([...preEmitDiagnostics, ...transpileDiagnostics]);
 
+        if (!this.options.outDir && !this.options.luaBundle && !this.mainFileName.startsWith("/")) {
+            for (const f of collector.files) {
+                if (f.outPath.startsWith("/")) {
+                    f.outPath = f.outPath.slice(1);
+                }
+            }
+        }
+
         return { diagnostics: [...diagnostics], transpiledFiles: collector.files };
     }
 
@@ -266,7 +294,9 @@ export abstract class TestBuilder {
         const mainFileName = normalizeSlashes(this.mainFileName);
         const mainFile = this.options.luaBundle
             ? transpiledFiles[0]
-            : transpiledFiles.find(({ sourceFiles }) => sourceFiles.some(f => f.fileName === mainFileName));
+            : transpiledFiles.find(({ sourceFiles }) =>
+                  sourceFiles.some(f => f.fileName === mainFileName || f.fileName === `/${mainFileName}`)
+              );
 
         if (mainFile === undefined) {
             throw new Error(
@@ -293,19 +323,36 @@ export abstract class TestBuilder {
 
     @memoize
     public getJsResult(): tstl.TranspileVirtualProjectResult {
-        const program = this.getProgram();
-        program.getCompilerOptions().module = ts.ModuleKind.CommonJS;
-
-        const collector = createEmitOutputCollector(this.options.extension);
-        const { diagnostics } = program.emit(undefined, collector.writeFile);
-        return { transpiledFiles: collector.files, diagnostics: [...diagnostics] };
+        const nonLuaExtraFiles = Object.fromEntries(
+            Object.entries(this.extraFiles).filter(([fileName]) => !fileName.endsWith(".lua"))
+        );
+        const jsProgram = tstl.createVirtualProgram(
+            { ...nonLuaExtraFiles, [this.mainFileName]: this.getTsCode() },
+            { ...this.options, module: ts.ModuleKind.CommonJS }
+        );
+        try {
+            const collector = createEmitOutputCollector(this.options.extension);
+            const diagnostics: ts.Diagnostic[] = [];
+            const sfs = ts.getProgramSourceFiles(jsProgram).filter(sf => !sf.isDeclarationFile);
+            const emitOutput = jsProgram.getJavaScriptEmit(sfs.map(sf => sf.fileName));
+            for (const [fileName, file] of emitOutput.outputFiles) {
+                const sf = sfs.find(
+                    s => s.fileName === file.sourceFileName || s.fileName.replace(/\.tsx?$/, ".js") === fileName
+                );
+                collector.writeFile(fileName, file.text, false, undefined, sf ? [sf] : undefined);
+            }
+            diagnostics.push(...emitOutput.diagnostics);
+            return { transpiledFiles: collector.files, diagnostics };
+        } finally {
+            ts.disposeProgram(jsProgram);
+        }
     }
 
     @memoize
     public getMainJsCodeChunk(): string {
         const { transpiledFiles } = this.getJsResult();
         const code = transpiledFiles.find(({ sourceFiles }) =>
-            sourceFiles.some(f => f.fileName === this.mainFileName)
+            sourceFiles.some(f => f.fileName === this.mainFileName || f.fileName === `/${this.mainFileName}`)
         )?.js;
         assert(code !== undefined);
 
@@ -341,11 +388,21 @@ export abstract class TestBuilder {
 
         if (diagnostics.length > 0) {
             console.log(
-                ts.formatDiagnostics(diagnostics.map(tstl.prepareDiagnosticForFormatting), {
-                    getCurrentDirectory: () => "",
-                    getCanonicalFileName: fileName => fileName,
-                    getNewLine: () => "\n",
-                })
+                ts.formatDiagnostics(
+                    diagnostics.map(d => {
+                        const prepared = tstl.prepareDiagnosticForFormatting(d);
+                        return prepared.fileName &&
+                            prepared.fileName.startsWith("/") &&
+                            !prepared.fileName.startsWith("/workspace")
+                            ? { ...prepared, fileName: prepared.fileName.slice(1) }
+                            : prepared;
+                    }),
+                    {
+                        getCurrentDirectory: () => "/",
+                        getCanonicalFileName: fileName => fileName,
+                        getNewLine: () => "\n",
+                    }
+                )
             );
         }
 
@@ -428,7 +485,12 @@ export abstract class TestBuilder {
         this.expectToHaveDiagnostics(expected);
 
         const diagnosticMessages = ts.formatDiagnostics(
-            this.getLuaDiagnostics().map(tstl.prepareDiagnosticForFormatting),
+            this.getLuaDiagnostics().map(d => {
+                const prepared = tstl.prepareDiagnosticForFormatting(d);
+                return prepared.fileName && prepared.fileName.startsWith("/")
+                    ? { ...prepared, fileName: prepared.fileName.slice(1) }
+                    : prepared;
+            }),
             { getCurrentDirectory: () => "", getCanonicalFileName: fileName => fileName, getNewLine: () => "\n" }
         );
 
@@ -470,7 +532,9 @@ export abstract class TestBuilder {
         const { transpiledFiles } = this.getLuaResult();
         for (const transpiledFile of transpiledFiles) {
             if (transpiledFile.lua) {
-                const filePath = path.relative(getEmitOutDir(this.getProgram()), transpiledFile.outPath);
+                const filePath = path.isAbsolute(transpiledFile.outPath)
+                    ? path.relative(getEmitOutDir(this.getProgram()), transpiledFile.outPath)
+                    : transpiledFile.outPath;
                 this.injectLuaFile(L, lua, lauxlib, filePath, transpiledFile.lua);
             }
         }
@@ -540,7 +604,13 @@ end)());`;
             globalContext.module = { exports: moduleExports };
             const baseName = fileName.replace("./", "");
             const transpiledExtraFile = transpiledFiles.find(({ sourceFiles }) =>
-                sourceFiles.some(f => f.fileName === baseName + ".ts" || f.fileName === baseName + "/index.ts")
+                sourceFiles.some(
+                    f =>
+                        f.fileName === baseName + ".ts" ||
+                        f.fileName === `/${baseName}.ts` ||
+                        f.fileName === baseName + "/index.ts" ||
+                        f.fileName === `/${baseName}/index.ts`
+                )
             );
 
             if (transpiledExtraFile?.js) {

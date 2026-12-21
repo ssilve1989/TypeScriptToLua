@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import * as lua from "../../../LuaAST";
 import { TransformationContext } from "../../context";
 import { getVariableDeclarationBinding, transformForInitializer } from "../loops/utils";
@@ -64,9 +64,10 @@ export function transformForOfIterableStatement(
 ): lua.Statement {
     const iteratedExpressionType = context.checker.getTypeAtLocation(statement.expression);
     const iterableType =
-        iteratedExpressionType.isIntersection() &&
-        iteratedExpressionType.types.find(t => t.symbol.escapedName === "Iterable");
-    const iterableTypeArguments = (iterableType as ts.TypeReference)?.typeArguments;
+        iteratedExpressionType.isIntersectionType() &&
+        iteratedExpressionType.getTypes().find(t => t.getSymbol()?.escapedName === "Iterable");
+    const iterableTypeArguments =
+        iterableType && ts.isTypeReference(iterableType) ? context.checker.getTypeArguments(iterableType) : undefined;
 
     if (iterableTypeArguments && iterableTypeArguments.length > 0 && isMultiReturnType(iterableTypeArguments[0])) {
         const luaIterator = context.transformExpression(statement.expression);

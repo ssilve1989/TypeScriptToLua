@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 
 export enum AnnotationKind {
     CustomConstructor = "customConstructor",
@@ -18,15 +18,22 @@ export interface Annotation {
 
 export type AnnotationsMap = Map<AnnotationKind, Annotation>;
 
-function collectAnnotations(source: ts.Symbol | ts.Signature, annotationsMap: AnnotationsMap): void {
-    for (const tag of source.getJsDocTags()) {
-        const tagName = annotationValues.get(tag.name.toLowerCase());
-        if (!tagName) continue;
-        const annotation: Annotation = {
-            kind: tag.name as AnnotationKind,
-            args: tag.text?.map(p => p.text) ?? [],
-        };
-        annotationsMap.set(tagName, annotation);
+function collectAnnotations(source: ts.Symbol, annotationsMap: AnnotationsMap): void {
+    for (const decl of ts.getSymbolDeclarations(source)) {
+        for (const [k, v] of getNodeAnnotations(decl)) {
+            annotationsMap.set(k, v);
+        }
+        if (
+            ts.isVariableDeclaration(decl) &&
+            decl.parent &&
+            ts.isVariableDeclarationList(decl.parent) &&
+            decl.parent.parent &&
+            ts.isVariableStatement(decl.parent.parent)
+        ) {
+            for (const [k, v] of getNodeAnnotations(decl.parent.parent)) {
+                annotationsMap.set(k, v);
+            }
+        }
     }
 }
 
@@ -46,13 +53,15 @@ export function getSymbolAnnotations(symbol: ts.Symbol): AnnotationsMap {
 export function getTypeAnnotations(type: ts.Type): AnnotationsMap {
     // types are not frequently repeatedly polled for annotations, so it's not worth caching them
     const annotationsMap: AnnotationsMap = new Map();
-    if (type.symbol) {
-        getSymbolAnnotations(type.symbol).forEach((value, key) => {
+    const sym = type.getSymbol();
+    if (sym) {
+        getSymbolAnnotations(sym).forEach((value, key) => {
             annotationsMap.set(key, value);
         });
     }
-    if (type.aliasSymbol) {
-        getSymbolAnnotations(type.aliasSymbol).forEach((value, key) => {
+    const aliasSym = type.getAliasSymbol();
+    if (aliasSym) {
+        getSymbolAnnotations(aliasSym).forEach((value, key) => {
             annotationsMap.set(key, value);
         });
     }
@@ -104,12 +113,10 @@ export function getFileAnnotations(sourceFile: ts.SourceFile): AnnotationsMap {
 
 function getTagArgsFromComment(tag: ts.JSDocTag): string[] {
     if (tag.comment) {
-        if (typeof tag.comment === "string") {
-            const firstLine = tag.comment.split("\n")[0];
-            return firstLine.trim().split(" ");
-        } else {
-            return tag.comment.map(part => part.text);
-        }
+        const comment: string | readonly { text: string }[] = tag.comment as any;
+        const fullText = typeof comment === "string" ? comment : comment.map(part => part.text).join("");
+        const firstLine = fullText.split("\n")[0];
+        return firstLine.trim().split(" ");
     }
 
     return [];

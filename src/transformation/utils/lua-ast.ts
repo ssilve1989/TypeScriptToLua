@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { LuaTarget } from "../../CompilerOptions";
 import * as lua from "../../LuaAST";
 import { assert, castArray } from "../../utils";
@@ -308,12 +308,8 @@ function getJSDocCommentFromTSNode(
     const jsDocTagInfoArray = symbol.getJsDocTags(context.checker);
     const jsDocTagsTextLines = jsDocTagInfoArray.map(jsDocTagInfo => {
         let text = "@" + jsDocTagInfo.name;
-        if (jsDocTagInfo.text !== undefined) {
-            const tagDescriptionTextArray = jsDocTagInfo.text
-                .filter(symbolDisplayPart => symbolDisplayPart.text.trim() !== "")
-                .map(symbolDisplayPart => symbolDisplayPart.text.trim());
-            const tagDescriptionText = tagDescriptionTextArray.join(" ");
-            text += " " + tagDescriptionText;
+        if (jsDocTagInfo.text !== undefined && jsDocTagInfo.text.trim() !== "") {
+            text += " " + jsDocTagInfo.text.trim();
         }
         return text;
     });

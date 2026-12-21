@@ -1,11 +1,11 @@
 import * as path from "path";
 import { Mapping, SourceMapGenerator, SourceNode } from "source-map";
-import * as ts from "typescript";
+import * as ts from "./ts";
 import { CompilerOptions, isBundleEnabled, LuaLibImportKind, LuaTarget } from "./CompilerOptions";
 import * as lua from "./LuaAST";
 import { loadImportedLualibFeatures, loadInlineLualibFeatures, LuaLibFeature } from "./LuaLib";
 import { isValidLuaIdentifier, shouldAllowUnicode } from "./transformation/utils/safe-names";
-import { EmitHost, getEmitPath } from "./transpilation";
+import { EmitHost, getEmitOutDir, getEmitPath } from "./transpilation";
 import { intersperse, normalizeSlashes } from "./utils";
 
 // https://www.lua.org/pil/2.4.html
@@ -166,9 +166,13 @@ export class LuaPrinter {
 
     constructor(private emitHost: EmitHost, private program: ts.Program, private sourceFile: string) {
         this.options = program.getCompilerOptions();
-        this.luaFile = normalizeSlashes(getEmitPath(this.sourceFile, this.program));
+        const emitPath = normalizeSlashes(getEmitPath(this.sourceFile, this.program));
         // Source nodes contain relative path from mapped lua file to original TS source file
-        this.relativeSourcePath = normalizeSlashes(path.relative(path.dirname(this.luaFile), this.sourceFile));
+        this.relativeSourcePath = normalizeSlashes(path.relative(path.dirname(emitPath), this.sourceFile));
+        this.luaFile =
+            ts.isVirtualProgram(this.program) && getEmitOutDir(this.program) === "/" && emitPath.startsWith("/")
+                ? emitPath.slice(1)
+                : emitPath;
     }
 
     public print(file: lua.File): PrintResult {

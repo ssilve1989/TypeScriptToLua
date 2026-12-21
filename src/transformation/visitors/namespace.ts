@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { FunctionVisitor, TransformationContext } from "../context";
 import { addExportToIdentifier, createExportedIdentifier, getIdentifierExportScope } from "../utils/export";
@@ -73,8 +73,8 @@ export const transformModuleDeclaration: FunctionVisitor<ts.ModuleDeclaration> =
     // - declared as a class or function at all (TS requires these to be before module, unless module is empty)
     const isFirstDeclaration =
         symbol === undefined ||
-        (!symbol.declarations?.some(d => ts.isClassLike(d) || ts.isFunctionDeclaration(d)) &&
-            ts.getOriginalNode(node) === symbol.declarations?.find(ts.isModuleDeclaration));
+        (!ts.getSymbolDeclarations(symbol).some(d => ts.isClassLike(d) || ts.isFunctionDeclaration(d)) &&
+            ts.getOriginalNode(node) === ts.getSymbolDeclarations(symbol).find(ts.isModuleDeclaration));
 
     if (isNonModuleMergeable) {
         // 'local NS = NS or {}' or 'exportTable.NS = exportTable.NS or {}'

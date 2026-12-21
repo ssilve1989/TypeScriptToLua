@@ -1,6 +1,6 @@
 import * as path from "path";
 import { SourceNode } from "source-map";
-import * as ts from "typescript";
+import * as ts from "../ts";
 import { CompilerOptions, LuaTarget } from "../CompilerOptions";
 import { escapeString, tstlHeader } from "../LuaPrinter";
 import { cast, formatPathToLuaPath, isNonNull, trimExtension } from "../utils";
@@ -94,9 +94,25 @@ export function getBundleResult(program: ts.Program, files: ProcessedFile[]): [t
 
     // Resolve project settings relative to project file.
     const resolvedEntryModule = path.resolve(getProjectRoot(program), entryModule);
-    const outputPath = path.resolve(getEmitOutDir(program), bundleFile);
+    let outputPath = path.resolve(getEmitOutDir(program), bundleFile);
+    if (ts.isVirtualProgram(program)) {
+        const rawOutDir = program.getCompilerOptions().outDir;
+        const tsConfigPath = ts.getProgramConfigPath(program) ?? options.configFilePath;
+        if (
+            (!rawOutDir || !path.isAbsolute(rawOutDir)) &&
+            !tsConfigPath &&
+            !path.isAbsolute(bundleFile) &&
+            outputPath.startsWith("/")
+        ) {
+            outputPath = outputPath.slice(1);
+        }
+    }
     const entryModuleFilePath =
-        program.getSourceFile(entryModule)?.fileName ?? program.getSourceFile(resolvedEntryModule)?.fileName;
+        program.getSourceFile(entryModule)?.fileName ??
+        program.getSourceFile(resolvedEntryModule)?.fileName ??
+        (ts.isVirtualProgram(program)
+            ? program.getSourceFile("/" + entryModule.replace(/^\/+/, ""))?.fileName
+            : undefined);
 
     if (entryModuleFilePath === undefined) {
         diagnostics.push(couldNotFindBundleEntryPoint(entryModule));

@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { LuaTarget } from "../../CompilerOptions";
 import * as lua from "../../LuaAST";
 import { assert } from "../../utils";
@@ -84,8 +84,8 @@ export function createCallableTable(functionExpression: lua.Expression): lua.Exp
 }
 
 export function isFunctionTypeWithProperties(context: TransformationContext, functionType: ts.Type): boolean {
-    if (functionType.isUnion()) {
-        return functionType.types.some(t => isFunctionTypeWithProperties(context, t));
+    if (functionType.isUnionType()) {
+        return functionType.getTypes().some(t => isFunctionTypeWithProperties(context, t));
     } else {
         return (
             isFunctionType(functionType) &&
@@ -300,7 +300,11 @@ export function transformFunctionLikeDeclaration(
         if (symbol) {
             // TODO: Not using symbol ids because of https://github.com/microsoft/TypeScript/issues/37131
             const isReferenced = [...functionScope.referencedSymbols].some(([, nodes]) =>
-                nodes.some(n => context.checker.getSymbolAtLocation(n)?.valueDeclaration === symbol.valueDeclaration)
+                nodes.some(
+                    n =>
+                        ts.getSymbolValueDeclaration(context.checker.getSymbolAtLocation(n)) ===
+                        ts.getSymbolValueDeclaration(symbol)
+                )
             );
 
             // Only handle if the name is actually referenced inside the function

@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { assertNever } from "../../utils";
 import { FunctionVisitor, TransformationContext, Visitors } from "../context";
@@ -61,7 +61,8 @@ const transformObjectLiteralExpression: FunctionVisitor<ts.ObjectLiteralExpressi
         // Transform key and cache preceding statements
         context.pushPrecedingStatements();
 
-        const name = element.name ? transformPropertyName(context, element.name) : undefined;
+        const elemName = "name" in element ? element.name : undefined;
+        const name = elemName ? transformPropertyName(context, elemName) : undefined;
 
         let precedingStatements = context.popPrecedingStatements();
         keyPrecedingStatements.push(precedingStatements);
@@ -79,10 +80,10 @@ const transformObjectLiteralExpression: FunctionVisitor<ts.ObjectLiteralExpressi
         } else if (ts.isShorthandPropertyAssignment(element)) {
             const valueSymbol = context.checker.getShorthandAssignmentValueSymbol(element);
             if (valueSymbol) {
-                trackSymbolReference(context, valueSymbol, element.name);
+                trackSymbolReference(context, valueSymbol, element.name as ts.Identifier);
             }
 
-            const identifier = createShorthandIdentifier(context, valueSymbol, element.name);
+            const identifier = createShorthandIdentifier(context, valueSymbol, element.name as ts.Identifier);
             properties.push(lua.createTableFieldExpression(identifier, name, element));
             initializers.push(element);
         } else if (ts.isMethodDeclaration(element)) {
@@ -128,7 +129,8 @@ const transformObjectLiteralExpression: FunctionVisitor<ts.ObjectLiteralExpressi
 
             // Cache computed property name in temp if before the last expression that generated preceding statements
             if (i <= lastPrecedingStatementsIndex && lua.isTableFieldExpression(property) && property.key) {
-                property.key = moveToPrecedingTemp(context, property.key, expression.properties[i].name);
+                const prop = expression.properties[i];
+                property.key = moveToPrecedingTemp(context, property.key, "name" in prop ? prop.name : prop);
             }
 
             // Bubble up value's preceding statements
@@ -212,13 +214,29 @@ function isUndefinedOrNull(node: ts.Node) {
     );
 }
 
+// Work around TypeScript 7.1 (@typescript/api) stripping a leading UTF-8 BOM (U+FEFF)
+// when decoding string literal text from UTF-8 bytes without ignoreBOM: true.
+function getStringLiteralText(node: ts.StringLiteral | ts.NoSubstitutionTemplateLiteral): string {
+    if (ts.isRemoteNode(node)) {
+        const sf = node.getSourceFile();
+        if (sf) {
+            const raw = sf.text.slice(node.pos, node.end).trimStart();
+            const body = raw.slice(1);
+            if (body.startsWith("\uFEFF") || /^\\u(?:feff|\{0*feff\})/i.test(body)) {
+                return "\uFEFF" + node.text;
+            }
+        }
+    }
+    return node.text;
+}
+
 export const literalVisitors: Visitors = {
     [ts.SyntaxKind.NullKeyword]: node => lua.createNilLiteral(node),
     [ts.SyntaxKind.TrueKeyword]: node => lua.createBooleanLiteral(true, node),
     [ts.SyntaxKind.FalseKeyword]: node => lua.createBooleanLiteral(false, node),
     [ts.SyntaxKind.NumericLiteral]: transformNumericLiteralExpression,
-    [ts.SyntaxKind.StringLiteral]: node => lua.createStringLiteral(node.text, node),
-    [ts.SyntaxKind.NoSubstitutionTemplateLiteral]: node => lua.createStringLiteral(node.text, node),
+    [ts.SyntaxKind.StringLiteral]: node => lua.createStringLiteral(getStringLiteralText(node), node),
+    [ts.SyntaxKind.NoSubstitutionTemplateLiteral]: node => lua.createStringLiteral(getStringLiteralText(node), node),
     [ts.SyntaxKind.ObjectLiteralExpression]: transformObjectLiteralExpression,
     [ts.SyntaxKind.ArrayLiteralExpression]: transformArrayLiteralExpression,
 };

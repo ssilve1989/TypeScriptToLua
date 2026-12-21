@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../ts";
 import { createSerialDiagnosticFactory, createDiagnosticFactoryWithCode } from "../utils";
 
 export const tstlOptionsAreMovingToTheTstlObject = createSerialDiagnosticFactory((tstl: Record<string, any>) => ({
@@ -8,17 +8,15 @@ export const tstlOptionsAreMovingToTheTstlObject = createSerialDiagnosticFactory
         `"tstl": ${JSON.stringify(tstl, undefined, 4)}`,
 }));
 
-export const watchErrorSummary = (errorCount: number): ts.Diagnostic => ({
-    file: undefined,
-    start: undefined,
-    length: undefined,
-    category: ts.DiagnosticCategory.Message,
-    code: errorCount === 1 ? 6193 : 6194,
-    messageText:
-        errorCount === 1
-            ? "Found 1 error. Watching for file changes."
-            : `Found ${errorCount} errors. Watching for file changes.`,
-});
+export const watchErrorSummary = (errorCount: number): ts.Diagnostic =>
+    ts.createDiagnostic({
+        category: ts.DiagnosticCategory.Message,
+        code: errorCount === 1 ? 6193 : 6194,
+        messageText:
+            errorCount === 1
+                ? "Found 1 error. Watching for file changes."
+                : "Found " + errorCount + " errors. Watching for file changes.",
+    });
 
 const createCommandLineError = <TArgs extends any[]>(code: number, getMessage: (...args: TArgs) => string) =>
     createDiagnosticFactoryWithCode(code, (...args: TArgs) => ({ messageText: getMessage(...args) }));

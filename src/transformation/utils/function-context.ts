@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { CompilerOptions } from "../../CompilerOptions";
 import { TransformationContext } from "../context";
 import { AnnotationKind, getFileAnnotations, getNodeAnnotations } from "./annotations";
@@ -42,7 +42,7 @@ export function getCallContextType(context: TransformationContext, callExpressio
     if (known !== undefined) return known;
 
     const signature = context.checker.getResolvedSignature(callExpression);
-    const signatureDeclaration = signature?.getDeclaration();
+    const signatureDeclaration = ts.getSignatureDeclaration(signature);
 
     let contextType = ContextType.None;
 
@@ -93,10 +93,10 @@ function findRootDeclarations(context: TransformationContext, callExpression: ts
     if (calledSymbol === undefined) return [];
 
     return (
-        calledSymbol.getDeclarations()?.flatMap(d => {
+        ts.getSymbolDeclarations(calledSymbol)?.flatMap(d => {
             if (ts.isImportSpecifier(d)) {
                 const aliasSymbol = context.checker.getAliasedSymbol(calledSymbol);
-                return aliasSymbol.getDeclarations() ?? [];
+                return ts.getSymbolDeclarations(aliasSymbol) ?? [];
             } else {
                 return [d];
             }
@@ -188,11 +188,7 @@ function reduceContextTypes(contexts: ContextType[]): ContextType {
 }
 
 function getSignatureDeclarations(context: TransformationContext, signature: ts.Signature): ts.SignatureDeclaration[] {
-    if (signature.compositeSignatures) {
-        return signature.compositeSignatures.flatMap(s => getSignatureDeclarations(context, s));
-    }
-
-    const signatureDeclaration = signature.getDeclaration();
+    const signatureDeclaration = ts.getSignatureDeclaration(signature);
     if (signatureDeclaration === undefined) {
         return [];
     }
@@ -203,7 +199,7 @@ function getSignatureDeclarations(context: TransformationContext, signature: ts.
         ts.isObjectLiteralExpression(signatureDeclaration.parent) &&
         !getExplicitThisParameter(signatureDeclaration)
     ) {
-        inferredType = context.checker.getContextualTypeForObjectLiteralElement(signatureDeclaration);
+        inferredType = ts.getContextualTypeForObjectLiteralElement(context.checker, signatureDeclaration);
     } else if (
         (ts.isFunctionExpression(signatureDeclaration) || ts.isArrowFunction(signatureDeclaration)) &&
         !getExplicitThisParameter(signatureDeclaration)
@@ -215,7 +211,9 @@ function getSignatureDeclarations(context: TransformationContext, signature: ts.
     if (inferredType) {
         const inferredSignatures = getAllCallSignatures(inferredType);
         if (inferredSignatures.length > 0) {
-            return inferredSignatures.map(s => s.getDeclaration());
+            return inferredSignatures
+                .map(s => ts.getSignatureDeclaration(s))
+                .filter((d): d is ts.SignatureDeclaration => d !== undefined);
         }
     }
 
@@ -236,6 +234,17 @@ function computeFunctionContextType(context: TransformationContext, type: ts.Typ
     if (type.isTypeParameter()) {
         const constraint = type.getConstraint();
         if (constraint) return getFunctionContextType(context, constraint);
+    }
+
+    if (ts.isIndexedAccessType(type)) {
+        const baseConstraint = context.checker.getBaseConstraintOfType(type);
+        if (baseConstraint && baseConstraint !== type) {
+            return getFunctionContextType(context, baseConstraint);
+        }
+    }
+
+    if (ts.isUnionType(type)) {
+        return reduceContextTypes(type.getTypes().map(t => getFunctionContextType(context, t)));
     }
 
     const signatures = context.checker.getSignaturesOfType(type, ts.SignatureKind.Call);

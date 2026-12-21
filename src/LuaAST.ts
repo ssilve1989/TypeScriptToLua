@@ -4,7 +4,7 @@
 // We can elide a lot of nodes especially tokens and keywords
 // because we don't create the AST from text
 
-import * as ts from "typescript";
+import * as ts from "./ts";
 import { LuaLibFeature } from "./LuaLib";
 import { castArray } from "./utils";
 

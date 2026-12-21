@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import { TransformationContext } from "../../context";
 import * as extensions from "../../utils/language-extensions";
 import { getExtensionKindForSymbol } from "../../utils/language-extensions";
@@ -9,7 +9,7 @@ export function isGlobalVarargConstant(context: TransformationContext, symbol: t
 }
 function isVarargConstantSymbol(context: TransformationContext, symbol: ts.Symbol) {
     return (
-        symbol.getName() === "$vararg" &&
+        symbol.name === "$vararg" &&
         getExtensionKindForSymbol(context, symbol) === extensions.ExtensionKind.VarargConstant
     );
 }
