@@ -1,5 +1,5 @@
 import { SourceNode } from "source-map";
-import * as tstl from "../../../src";
+import * as tstl from "../../../dist/index.js";
 
 class CustomPrinter extends tstl.LuaPrinter {
     /* Override printFile */
