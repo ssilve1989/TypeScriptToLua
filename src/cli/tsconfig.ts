@@ -105,7 +105,7 @@ export function parseConfigFileWithSystem(
     raw.tstl = Object.assign(extendedTstlOptions, raw.tstl ?? {});
     parsedConfigFile.raw = raw;
 
-    return updateParsedConfigFile(parsedConfigFile);
+    return { ...updateParsedConfigFile(parsedConfigFile), configFiles: [...cycleCache] };
 }
 
 function isRelativePath(p: string): boolean {

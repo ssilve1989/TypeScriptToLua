@@ -38,35 +38,49 @@ export function startWatchProgram(runOptions: WatchRunOptions): WatchController 
     let state: WatchBuildState = "idle";
     let currentProgram: ts.Program | undefined;
     let debounceTimer: NodeJS.Timeout | undefined;
+    // Files the last build wrote. Their change events must not start a new build.
+    let emittedFiles = new Set<string>();
 
-    function updateWatchedDirs(files: readonly string[]): void {
+    // Maps each watched directory to whether the watch is recursive.
+    function updateWatchedDirs(dirs: Map<string, boolean>): void {
         if (state === "closed") return;
-        const dirs = new Set<string>();
-        if (configFileName) dirs.add(path.dirname(path.resolve(configFileName)));
-        for (const f of files) {
-            dirs.add(path.dirname(path.resolve(f)));
-        }
-
-        for (const [dir, watcher] of watchers) {
-            if (!dirs.has(dir)) {
+        const keyOf = (dir: string, recursive: boolean) => `${recursive}:${dir}`;
+        const wanted = new Set([...dirs].map(([dir, recursive]) => keyOf(dir, recursive)));
+        for (const [key, watcher] of watchers) {
+            if (!wanted.has(key)) {
                 watcher.close();
-                watchers.delete(dir);
+                watchers.delete(key);
             }
         }
 
-        for (const dir of dirs) {
-            if (watchers.has(dir)) continue;
+        for (const [dir, recursive] of dirs) {
+            const key = keyOf(dir, recursive);
+            if (watchers.has(key)) continue;
             try {
-                const watcher = fs.watch(dir, (_eventType, filename) => {
-                    if (!filename || /\.(ts|tsx|json)$/i.test(String(filename))) {
+                const watcher = fs.watch(dir, { recursive }, (_eventType, filename) => {
+                    if (!filename) return scheduleRebuild();
+                    const file = path.resolve(dir, String(filename));
+                    if (
+                        /\.(ts|tsx|json)$/i.test(file) &&
+                        !emittedFiles.has(file) &&
+                        !file.split(path.sep).includes("node_modules")
+                    ) {
                         scheduleRebuild();
                     }
                 });
-                watchers.set(dir, watcher);
+                watchers.set(key, watcher);
             } catch {
                 // Directory may not be watchable
             }
         }
+    }
+
+    function isInside(file: string, dirs: Map<string, boolean>): boolean {
+        for (const [dir, recursive] of dirs) {
+            const relative = path.relative(dir, file);
+            if (recursive && !relative.startsWith("..") && !path.isAbsolute(relative)) return true;
+        }
+        return false;
     }
 
     function runBuild(): void {
@@ -77,6 +91,10 @@ export function startWatchProgram(runOptions: WatchRunOptions): WatchController 
             ts.disposeProgram(currentProgram);
             currentProgram = undefined;
         }
+
+        const dirs = new Map<string, boolean>();
+        if (configFileName) dirs.set(path.dirname(path.resolve(configFileName)), false);
+        for (const f of rootFiles ?? []) dirs.set(path.dirname(path.resolve(f)), false);
 
         try {
             let files: string[];
@@ -90,14 +108,24 @@ export function startWatchProgram(runOptions: WatchRunOptions): WatchController 
                 options = parsed.options;
                 configDiagnostics = [...parsed.errors];
                 projectReferences = parsed.projectReferences;
+                for (const f of parsed.configFiles ?? []) dirs.set(path.dirname(f), false);
+                // Watch include roots recursively so new files in new subdirectories start a build.
+                const raw = (parsed.raw ?? {}) as { include?: string[]; files?: string[] };
+                for (const pattern of raw.include ?? (raw.files ? [] : ["**/*"])) {
+                    const segments = pattern.split(/[\\/]/);
+                    const wildcard = segments.findIndex(segment => /[*?]/.test(segment));
+                    const root = path.resolve(
+                        path.dirname(path.resolve(configFileName)),
+                        ...(wildcard < 0 ? segments : segments.slice(0, wildcard))
+                    );
+                    dirs.set(root, true);
+                }
             } else {
                 files = rootFiles ?? [];
                 options = { ...baseOptions };
             }
 
             if (options.measurePerformance) performance.enableMeasurement();
-
-            updateWatchedDirs(files);
 
             const program = ts.createProgram(files, options, { projectReferences });
             if ((state as WatchBuildState) === "closed") {
@@ -106,8 +134,24 @@ export function startWatchProgram(runOptions: WatchRunOptions): WatchController 
             }
             currentProgram = program;
 
+            for (const sourceFile of ts.getProgramSourceFiles(program)) {
+                const file = path.resolve(sourceFile.fileName);
+                // shortcut: changes inside node_modules are not watched, watch them if users need it.
+                if (!file.split(path.sep).includes("node_modules") && !isInside(file, dirs)) {
+                    dirs.set(path.dirname(file), false);
+                }
+            }
+
             const preEmitDiagnostics = ts.getPreEmitDiagnostics(program);
-            const { diagnostics: emitDiagnostics } = transpiler.emit({ program });
+            const emitted = new Set<string>();
+            emittedFiles = emitted;
+            const { diagnostics: emitDiagnostics } = transpiler.emit({
+                program,
+                writeFile(fileName, text, writeByteOrderMark) {
+                    emitted.add(path.resolve(fileName));
+                    ts.sys.writeFile(fileName, text, writeByteOrderMark);
+                },
+            });
 
             const diagnostics = ts.sortAndDeduplicateDiagnostics([
                 ...configDiagnostics,
@@ -120,7 +164,12 @@ export function startWatchProgram(runOptions: WatchRunOptions): WatchController 
 
             const errorCount = diagnostics.filter(d => d.category === ts.DiagnosticCategory.Error).length;
             reportWatchStatus(cliDiagnostics.watchErrorSummary(errorCount), ts.sys.newLine, options, errorCount);
+        } catch (error) {
+            // A failed build must not stop watch mode. Report it and wait for the next change.
+            console.error(error);
+            reportWatchStatus(cliDiagnostics.watchErrorSummary(1), ts.sys.newLine, baseOptions, 1);
         } finally {
+            updateWatchedDirs(dirs);
             if ((state as WatchBuildState) === "pendingRebuild") {
                 state = "idle";
                 runBuild();
