@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { TransformationContext } from "../context";
 import { createModuleLocalName } from "../visitors/namespace";
@@ -32,7 +32,7 @@ export const createDefaultExportStringLiteral = (original?: ts.Node): lua.String
     lua.createStringLiteral("default", original);
 
 export function getExportedSymbolDeclaration(symbol: ts.Symbol): ts.Declaration | undefined {
-    const declarations = symbol.getDeclarations();
+    const declarations = ts.getSymbolDeclarations(symbol);
     if (declarations) {
         return declarations.find(d => (ts.getCombinedModifierFlags(d) & ts.ModifierFlags.Export) !== 0);
     }
@@ -63,7 +63,7 @@ export function getIdentifierExportScope(
 }
 
 function isGlobalAugmentation(module: ts.ModuleDeclaration): boolean {
-    return (module.flags & ts.NodeFlags.GlobalAugmentation) !== 0;
+    return ts.isIdentifier(module.name) && module.name.text === "global";
 }
 
 export function getSymbolExportScope(
@@ -99,20 +99,19 @@ export function getExportedSymbolsFromScope(
     scope: ts.SourceFile | ts.ModuleDeclaration
 ): ts.Symbol[] {
     const scopeSymbol = context.checker.getSymbolAtLocation(ts.isSourceFile(scope) ? scope : scope.name);
-    if (scopeSymbol?.exports === undefined) {
+    if (scopeSymbol === undefined) {
         return [];
     }
 
-    // ts.Iterator is not a ES6-compatible iterator, because TypeScript targets ES5
-    const it: Iterable<ts.Symbol> = { [Symbol.iterator]: () => scopeSymbol.exports!.values() };
-    return [...it];
+    return [...scopeSymbol.getExports().values()];
 }
 
 export function getDependenciesOfSymbol(context: TransformationContext, originalSymbol: ts.Symbol): ts.Symbol[] {
     return getExportedSymbolsFromScope(context, context.sourceFile).filter(exportSymbol =>
-        exportSymbol.declarations
-            ?.filter(ts.isExportSpecifier)
-            .map(context.checker.getExportSpecifierLocalTargetSymbol)
+        ts
+            .getSymbolDeclarations(exportSymbol)
+            .filter(ts.isExportSpecifier)
+            .map(spec => context.checker.getExportSpecifierLocalTargetSymbol(spec))
             .includes(originalSymbol)
     );
 }

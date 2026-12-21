@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { TransformationContext } from "../context";
 import { LuaLibFeature, transformLuaLibFunction } from "../utils/lualib";
@@ -16,7 +16,7 @@ export function tryTransformBuiltinGlobalCall(
         return transformArguments(context, node.arguments, signature);
     }
 
-    const name = expressionType.symbol.name;
+    const name = expressionType.getSymbol()?.name;
     switch (name) {
         case "SymbolConstructor":
             return transformLuaLibFunction(context, LuaLibFeature.Symbol, node, ...getParameters());

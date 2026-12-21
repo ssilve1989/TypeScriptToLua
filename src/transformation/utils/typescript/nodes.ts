@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import { findFirstNodeAbove } from ".";
 import { TransformationContext } from "../../context";
 
@@ -54,10 +54,16 @@ export function isInGeneratorFunction(node: ts.Node): boolean {
  * Quite hacky, avoid unless absolutely necessary!
  */
 export function getSymbolOfNode(context: TransformationContext, node: ts.Node): ts.Symbol | undefined {
-    return (node as any).symbol ?? context.checker.getSymbolAtLocation(node);
+    const named = (node as { name?: ts.Node }).name;
+    return (
+        (node as any).symbol ??
+        (named ? context.checker.getSymbolAtLocation(named) : undefined) ??
+        context.checker.getSymbolAtLocation(node)
+    );
 }
 
 export function isFirstDeclaration(context: TransformationContext, node: ts.Node) {
     const symbol = getSymbolOfNode(context, node);
-    return symbol ? symbol.valueDeclaration === node : true;
+    const firstDecl = ts.getSymbolDeclarations(symbol)[0];
+    return firstDecl ? firstDecl === ts.getOriginalNode(node) : true;
 }

@@ -12,12 +12,24 @@ module.exports = {
     setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
     testEnvironment: "node",
     testRunner: "jest-circus/runner",
+    transformIgnorePatterns: ["/node_modules/(?!typescript/)"],
     transform: {
         "^.+\\.tsx?$": [
             "@swc/jest",
             {
                 jsc: {
                     parser: { syntax: "typescript", decorators: true },
+                    target: "es2020",
+                    transform: { useDefineForClassFields: false },
+                },
+                module: { type: "commonjs" },
+            },
+        ],
+        "^.+\\.jsx?$": [
+            "@swc/jest",
+            {
+                jsc: {
+                    parser: { syntax: "ecmascript" },
                     target: "es2020",
                     transform: { useDefineForClassFields: false },
                 },

@@ -1,5 +1,5 @@
 import * as path from "path";
-import * as ts from "typescript";
+import * as ts from "../ts";
 import { CompilerOptions, isBundleEnabled, LuaLibImportKind, LuaTarget } from "../CompilerOptions";
 import { buildMinimalLualibBundle, findUsedLualibFeatures, getLuaLibBundle } from "../LuaLib";
 import { normalizeSlashes, trimExtension } from "../utils";
@@ -46,12 +46,26 @@ export class Transpiler {
             }
         );
 
+        const options = program.getCompilerOptions() as CompilerOptions;
         const { emitPlan } = this.getEmitPlan(program, transpileDiagnostics, freshFiles, plugins);
+
+        const allPreEmitAndTranspile = getPluginsDiagnostics.concat(transpileDiagnostics);
+        if (options.noEmitOnError) {
+            const hasErrors =
+                allPreEmitAndTranspile.some(d => d.category === ts.DiagnosticCategory.Error) ||
+                ts.getPreEmitDiagnostics(program).some(d => d.category === ts.DiagnosticCategory.Error);
+            if (hasErrors) {
+                return {
+                    diagnostics: allPreEmitAndTranspile,
+                    emitSkipped: true,
+                };
+            }
+        }
 
         const emitDiagnostics = this.emitFiles(program, plugins, emitPlan, writeFile);
 
         return {
-            diagnostics: getPluginsDiagnostics.concat(transpileDiagnostics, emitDiagnostics),
+            diagnostics: allPreEmitAndTranspile.concat(emitDiagnostics),
             emitSkipped: emitPlan.length === 0,
         };
     }
@@ -215,6 +229,9 @@ export function getEmitPathRelativeToOutDir(fileName: string, program: ts.Progra
 export function getSourceDir(program: ts.Program): string {
     const rootDir = program.getCompilerOptions().rootDir;
     if (rootDir && rootDir.length > 0) {
+        if (ts.isVirtualProgram(program) && !path.isAbsolute(rootDir)) {
+            return path.posix.join("/", normalizeSlashes(rootDir));
+        }
         return path.isAbsolute(rootDir) ? rootDir : path.resolve(getProjectRoot(program), rootDir);
     }
 
@@ -223,8 +240,13 @@ export function getSourceDir(program: ts.Program): string {
 }
 
 export function getEmitOutDir(program: ts.Program): string {
-    const outDir = program.getCompilerOptions().outDir;
+    const options = program.getCompilerOptions() as CompilerOptions;
+    const outDir = options.outDir;
+    const tsConfigPath = ts.getProgramConfigPath(program) ?? options.configFilePath;
     if (outDir && outDir.length > 0) {
+        if (ts.isVirtualProgram(program) && !tsConfigPath && !path.isAbsolute(outDir)) {
+            return path.posix.join("/", normalizeSlashes(outDir));
+        }
         return path.isAbsolute(outDir) ? outDir : path.resolve(getProjectRoot(program), outDir);
     }
 
@@ -234,7 +256,7 @@ export function getEmitOutDir(program: ts.Program): string {
 
 export function getProjectRoot(program: ts.Program): string {
     // Try to get the directory the tsconfig is in
-    const tsConfigPath = program.getCompilerOptions().configFilePath;
-    // If no tsconfig is known, use common source directory
-    return tsConfigPath ? path.dirname(tsConfigPath) : program.getCommonSourceDirectory();
+    const tsConfigPath =
+        ts.getProgramConfigPath(program) ?? (program.getCompilerOptions() as CompilerOptions).configFilePath;
+    return tsConfigPath ? path.dirname(tsConfigPath) : ts.getCommonSourceDirectory(program);
 }

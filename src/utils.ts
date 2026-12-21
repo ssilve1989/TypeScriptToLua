@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "./ts";
 import * as nativeAssert from "assert";
 import * as path from "path";
 
@@ -16,18 +16,25 @@ export const union = <T>(...values: Array<Iterable<T>>): T[] => [...new Set(...v
 export const intersection = <T>(first: readonly T[], ...rest: Array<readonly T[]>): T[] =>
     union(first).filter(x => rest.every(r => r.includes(x)));
 
-type DiagnosticFactory = (...args: any) => Partial<ts.Diagnostic> & Pick<ts.Diagnostic, "messageText">;
+export interface DiagnosticInit {
+    file?: ts.SourceFile;
+    fileName?: string;
+    start?: number;
+    length?: number;
+    category?: ts.DiagnosticCategory;
+    messageText: string;
+}
+type DiagnosticFactory = (...args: any) => DiagnosticInit;
 export const createDiagnosticFactoryWithCode = <T extends DiagnosticFactory>(code: number, create: T) =>
     Object.assign(
-        (...args: Parameters<T>): ts.Diagnostic => ({
-            file: undefined,
-            start: undefined,
-            length: undefined,
-            category: ts.DiagnosticCategory.Error,
-            code,
-            source: "typescript-to-lua",
-            ...create(...(args as any)),
-        }),
+        (...args: Parameters<T>): ts.Diagnostic => {
+            const init = create(...(args as any));
+            return ts.createDiagnostic({
+                ...init,
+                code,
+                source: "typescript-to-lua",
+            });
+        },
         { code }
     );
 

@@ -1,5 +1,5 @@
-import * as ts from "typescript";
-import { JsxEmit } from "typescript";
+import * as ts from "./ts";
+import { JsxEmit } from "./ts";
 import * as diagnosticFactories from "./transpilation/diagnostics";
 import { Plugin } from "./transpilation/plugins";
 

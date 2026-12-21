@@ -1,4 +1,4 @@
-import { ModuleKind, ScriptTarget } from "typescript";
+import { ModuleKind, ScriptTarget } from "../../../src/ts";
 import { LuaTarget } from "../../../src";
 import {
     awaitMustBeInAsyncFunction,

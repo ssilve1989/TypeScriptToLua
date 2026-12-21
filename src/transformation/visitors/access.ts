@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { transformBuiltinPropertyAccessExpression } from "../builtins";
 import { FunctionVisitor, TransformationContext } from "../context";
@@ -22,7 +22,7 @@ import {
     isOptionalContinuation,
     captureThisValue,
 } from "./optional-chaining";
-import { SyntaxKind } from "typescript";
+import { SyntaxKind } from "../../ts";
 import { getCustomNameFromSymbol } from "./identifier";
 import { getSymbolExportScope, isSymbolExported } from "../utils/export";
 
@@ -151,8 +151,8 @@ export function transformPropertyAccessExpressionWithCapture(
         } else {
             // Check if we need to account for enum being exported int his file
             if (
-                isSymbolExported(context, type.symbol) &&
-                getSymbolExportScope(context, type.symbol) === node.expression.getSourceFile()
+                isSymbolExported(context, type.getSymbol()!) &&
+                getSymbolExportScope(context, type.getSymbol()!) === node.expression.getSourceFile()
             ) {
                 return {
                     expression: lua.createTableIndexExpression(

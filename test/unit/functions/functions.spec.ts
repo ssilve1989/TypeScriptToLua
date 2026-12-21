@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../src/ts";
 import * as tstl from "../../../src";
 import * as util from "../../util";
 import { unsupportedForTarget } from "../../../src/transformation/utils/diagnostics";

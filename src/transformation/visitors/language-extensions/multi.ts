@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import * as extensions from "../../utils/language-extensions";
 import {
     getExtensionKindForNode,
@@ -17,7 +17,7 @@ export function canBeMultiReturnType(type: ts.Type): boolean {
     return (
         (type.flags & ts.TypeFlags.Any) !== 0 ||
         isMultiReturnType(type) ||
-        (type.isUnion() && type.types.some(t => canBeMultiReturnType(t)))
+        (type.isUnionType() && type.getTypes().some(t => canBeMultiReturnType(t)))
     );
 }
 

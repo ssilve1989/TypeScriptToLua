@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { TransformationContext } from "../context";
 import { createNaN } from "../utils/lua-ast";
@@ -27,7 +27,7 @@ export function transformBuiltinPropertyAccessExpression(
     const ownerType = context.checker.getTypeAtLocation(node.expression);
 
     if (ts.isIdentifier(node.expression) && isStandardLibraryType(context, ownerType, undefined)) {
-        switch (ownerType.symbol.name) {
+        switch (ownerType.getSymbol()?.name) {
             case "NumberConstructor":
                 return transformNumberProperty(context, node);
             case "Math":
@@ -84,7 +84,7 @@ function tryTransformBuiltinGlobalMethodCall(
 ) {
     const ownerType = context.checker.getTypeAtLocation(calledMethod.expression);
     const ownerSymbol = tryGetStandardLibrarySymbolOfType(context, ownerType);
-    if (!ownerSymbol || ownerSymbol.parent) return;
+    if (!ownerSymbol || ownerSymbol.getParent()) return;
 
     let result: lua.Expression | undefined;
     switch (ownerSymbol.name) {
@@ -131,8 +131,8 @@ function tryTransformBuiltinPropertyCall(
     const functionType = context.checker.getTypeAtLocation(node.expression);
     const callSymbol = tryGetStandardLibrarySymbolOfType(context, functionType);
     if (!callSymbol) return;
-    const ownerSymbol = callSymbol.parent;
-    if (!ownerSymbol || ownerSymbol.parent) return;
+    const ownerSymbol = callSymbol.getParent();
+    if (!ownerSymbol || ownerSymbol.getParent()) return;
 
     switch (ownerSymbol.name) {
         case "String":
@@ -189,8 +189,8 @@ const builtinErrorTypeNames = new Set([
 ]);
 
 export function checkForLuaLibType(context: TransformationContext, type: ts.Type): void {
-    const symbol = type.symbol;
-    if (!symbol || symbol.parent) return;
+    const symbol = type.getSymbol();
+    if (!symbol || symbol.getParent()) return;
     const name = symbol.name;
 
     switch (name) {
@@ -225,13 +225,13 @@ export function tryGetStandardLibrarySymbolOfType(
     context: TransformationContext,
     type: ts.Type
 ): ts.Symbol | undefined {
-    if (type.isUnionOrIntersection()) {
-        for (const subType of type.types) {
+    if (type.isUnionType() || type.isIntersectionType()) {
+        for (const subType of type.getTypes()) {
             const symbol = tryGetStandardLibrarySymbolOfType(context, subType);
             if (symbol) return symbol;
         }
     } else if (isStandardLibraryType(context, type, undefined)) {
-        return type.symbol;
+        return type.getSymbol();
     }
 
     return undefined;

@@ -1,4 +1,4 @@
-import ts = require("typescript");
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { createNaN } from "../utils/lua-ast";
 import { TransformationContext } from "../context";

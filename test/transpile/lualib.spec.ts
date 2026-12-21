@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../src/ts";
 import { LuaLibFeature, LuaTarget } from "../../src";
 import { readLuaLibFeature } from "../../src/LuaLib";
 import * as util from "../util";

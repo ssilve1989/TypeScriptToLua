@@ -1,5 +1,6 @@
+import { disposeAllTestPrograms } from "./util";
 import * as assert from "assert";
-import * as ts from "typescript";
+import * as ts from "../src/ts";
 import * as tstl from "../src";
 
 declare global {
@@ -45,4 +46,12 @@ expect.extend({
             },
         };
     },
+});
+
+afterAll(() => {
+    ts.closeSharedApi();
+});
+
+afterEach(() => {
+    disposeAllTestPrograms();
 });

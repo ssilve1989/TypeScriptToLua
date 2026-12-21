@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import { getOrUpdate } from "../../utils";
 import { TransformationContext } from "../context";
 import {
@@ -40,8 +40,8 @@ export function validateAssignment(
         (checker.isTupleType(fromType) || checker.isArrayType(fromType))
     ) {
         // Recurse into arrays/tuples
-        const fromTypeArguments = (fromType as ts.TypeReference).typeArguments;
-        const toTypeArguments = (toType as ts.TypeReference).typeArguments;
+        const fromTypeArguments = ts.isTypeReference(fromType) ? checker.getTypeArguments(fromType) : undefined;
+        const toTypeArguments = ts.isTypeReference(toType) ? checker.getTypeArguments(toType) : undefined;
 
         if (fromTypeArguments === undefined || toTypeArguments === undefined) {
             return;
@@ -53,8 +53,8 @@ export function validateAssignment(
         }
     }
 
-    const fromMembers = fromType.symbol?.members;
-    const toMembers = toType.symbol?.members;
+    const fromMembers = fromType.getSymbol()?.getMembers();
+    const toMembers = toType.getSymbol()?.getMembers();
 
     if (fromMembers && toMembers) {
         // Recurse into interfaces

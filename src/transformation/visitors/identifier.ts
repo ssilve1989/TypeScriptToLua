@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { transformBuiltinIdentifierExpression, checkForLuaLibType } from "../builtins";
 import { isPromiseClass, createPromiseIdentifier } from "../builtins/promise";
@@ -22,7 +22,7 @@ export function getCustomNameFromSymbol(context: TransformationContext, symbol?:
     let retVal: undefined | string;
 
     if (symbol) {
-        const declarations = symbol.getDeclarations();
+        const declarations = ts.getSymbolDeclarations(symbol);
         if (declarations) {
             let customNameAnnotation: undefined | Annotation = undefined;
             for (const declaration of declarations) {
@@ -38,8 +38,8 @@ export function getCustomNameFromSymbol(context: TransformationContext, symbol?:
                 // beware of declaration.propertyName, this is the import name alias and should not be renamed!
                 if (ts.isImportSpecifier(declaration) && !declaration.propertyName) {
                     const importedType = context.checker.getTypeAtLocation(declaration);
-                    if (importedType.symbol) {
-                        const importedCustomName = getCustomNameFromSymbol(context, importedType.symbol);
+                    if (importedType.getSymbol()) {
+                        const importedCustomName = getCustomNameFromSymbol(context, importedType.getSymbol());
                         if (importedCustomName) {
                             return importedCustomName;
                         }

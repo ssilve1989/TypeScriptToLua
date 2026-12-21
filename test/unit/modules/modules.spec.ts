@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../src/ts";
 import * as util from "../../util";
 
 describe("module import/export elision", () => {

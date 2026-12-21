@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { FunctionVisitor } from "../context";
 import { ContextType, getCallContextType } from "../utils/function-context";
@@ -8,7 +8,7 @@ import { transformArguments, transformContextualCallExpression } from "./call";
 import { transformOrderedExpressions } from "./expression-list";
 
 // TODO: Source positions
-function getRawLiteral(node: ts.LiteralLikeNode): string {
+function getRawLiteral(node: ts.LiteralLikeNode | ts.NoSubstitutionTemplateLiteral): string {
     let text = node.getText();
     const isLast =
         node.kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral || node.kind === ts.SyntaxKind.TemplateTail;

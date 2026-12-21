@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../../ts";
 import { TransformationContext } from "../../context";
 
 export function isPrivateNode(node: ts.HasModifiers): boolean {
@@ -17,7 +17,7 @@ export function getExtendedNode(node: ts.ClassLikeDeclarationBase): ts.Expressio
     const extendsClause = getExtendsClause(node);
     if (!extendsClause) return;
 
-    return extendsClause.types[0];
+    return extendsClause.types[0] as ts.ExpressionWithTypeArguments | undefined;
 }
 
 export function getExtendedType(

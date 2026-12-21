@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { FunctionVisitor } from "../context";
 import { wrapInStatement } from "./expression-statement";

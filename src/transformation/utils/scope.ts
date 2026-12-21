@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import * as ts from "../../ts";
 import * as lua from "../../LuaAST";
 import { assert, getOrUpdate, isNonNull } from "../../utils";
 import { TransformationContext } from "../context";
@@ -116,9 +116,9 @@ export function addScopeVariableDeclaration(scope: Scope, declaration: lua.Varia
 }
 
 function isHoistableFunctionDeclaredInScope(symbol: ts.Symbol, scopeNode: ts.Node) {
-    return symbol?.declarations?.some(
-        d => ts.isFunctionDeclaration(d) && findFirstNodeAbove(d, (n): n is ts.Node => n === scopeNode)
-    );
+    return ts
+        .getSymbolDeclarations(symbol)
+        .some(d => ts.isFunctionDeclaration(d) && findFirstNodeAbove(d, (n): n is ts.Node => n === scopeNode));
 }
 
 // Checks for references to local functions which haven't been defined yet,
@@ -132,7 +132,7 @@ export function hasReferencedUndefinedLocalFunction(context: TransformationConte
         if (
             !scope.functionDefinitions?.has(symbolId) &&
             type.getCallSignatures().length > 0 &&
-            isHoistableFunctionDeclaredInScope(type.symbol, scope.node)
+            isHoistableFunctionDeclaredInScope(type.getSymbol()!, scope.node)
         ) {
             return true;
         }
