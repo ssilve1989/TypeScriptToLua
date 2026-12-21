@@ -129,7 +129,7 @@ test.each([
     "let m = new Set([1, 2])",
     "let m = new Set([1, 2]); m.clear()",
     "let m = new Set([1, 2]); m.delete(2)",
-])("set size (%p)", code => {
+])("set size (%j)", code => {
     util.testFunction`${code}; return m.size`.expectToMatchJsResult();
 });
 

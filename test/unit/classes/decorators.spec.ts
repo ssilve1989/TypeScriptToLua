@@ -523,7 +523,7 @@ describe("legacy experimentalDecorators", () => {
         ["method(@decorator a: any) {}"],
         ["static method(@decorator a: any) {}"],
         ["constructor(@decorator a: any) {}"],
-    ])("Decorate class member (%p)", classMember => {
+    ])("Decorate class member (%j)", classMember => {
         util.testFunction`
             let decoratorParameters: any;
 
@@ -546,7 +546,7 @@ describe("legacy experimentalDecorators", () => {
         test.each([
             ["return { writable: true }", "return { configurable: true }"],
             ["desc.writable = true", "return { configurable: true }"],
-        ])("Combine decorators (%p + %p)", (decorateA, decorateB) => {
+        ])("Combine decorators (%j + %j)", (decorateA, decorateB) => {
             util.testFunction`
                 const A = (target: any, key: any, desc: any): any => { ${decorateA} };
                 const B = (target: any, key: any, desc: any): any => { ${decorateB} };

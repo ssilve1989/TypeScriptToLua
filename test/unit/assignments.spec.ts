@@ -48,7 +48,7 @@ describe("var is disallowed", () => {
 });
 
 test.each(["let result;", "const result = null;", "const result = undefined;"])(
-    "Null assignments (%p)",
+    "Null assignments (%j)",
     declaration => {
         util.testFunction`
             ${declaration}
@@ -57,7 +57,7 @@ test.each(["let result;", "const result = null;", "const result = undefined;"])(
     }
 );
 
-test.each(["x = y", "x += y"])("Assignment expressions (%p)", expression => {
+test.each(["x = y", "x += y"])("Assignment expressions (%j)", expression => {
     util.testFunction`
         let x = "x";
         let y = "y";
@@ -65,7 +65,7 @@ test.each(["x = y", "x += y"])("Assignment expressions (%p)", expression => {
     `.expectToMatchJsResult();
 });
 
-test.each(["x = o.p", "x = a[0]", "x = y = o.p", "x = o.p"])("Assignment expressions using temp (%p)", expression => {
+test.each(["x = o.p", "x = a[0]", "x = y = o.p", "x = o.p"])("Assignment expressions using temp (%j)", expression => {
     util.testFunction`
         let x = "x";
         let y = "y";
@@ -76,7 +76,7 @@ test.each(["x = o.p", "x = a[0]", "x = y = o.p", "x = o.p"])("Assignment express
 });
 
 test.each(["o.p = x", "a[0] = x", "o.p = a[0]", "o.p = a[0] = x"])(
-    "Property assignment expressions (%p)",
+    "Property assignment expressions (%j)",
     expression => {
         util.testFunction`
             let x = "x";
@@ -94,7 +94,7 @@ test.each([
     "[x[1], x[0]] = tr()",
     "x = [y[1], y[0]]",
     "[x[0], x[1]] = [y[1], y[0]]",
-])("multi return assignment expressions (%p)", expression => {
+])("multi return assignment expressions (%j)", expression => {
     util.testFunction`
         let x: [string, string] = ["x0", "x1"];
         let y: [string, string] = ["y0", "y1"];
@@ -126,7 +126,7 @@ test.each([
     "x &&= y",
     "x ||= y",
     "x ??= y",
-])("Operator assignment statements (%p)", statement => {
+])("Operator assignment statements (%j)", statement => {
     util.testFunction`
         let x = 3;
         let y = 6;
@@ -162,7 +162,7 @@ test.each([
     "o.p ^= a[0]",
     "o.p <<= a[0]",
     "o.p >>>= a[0]",
-])("Operator assignment to simple property statements (%p)", statement => {
+])("Operator assignment to simple property statements (%j)", statement => {
     util.testFunction`
         let o = { p: 3 };
         let a = [6];
@@ -187,7 +187,7 @@ test.each([
     "o.p.d ^= a[0][0]",
     "o.p.d <<= a[0][0]",
     "o.p.d >>>= a[0][0]",
-])("Operator assignment to deep property statements (%p)", statement => {
+])("Operator assignment to deep property statements (%j)", statement => {
     util.testFunction`
         let o = { p: { d: 3 } };
         let a = [[6,11], [7,13]];
@@ -212,7 +212,7 @@ test.each([
     "of().p ^= af()[i()]",
     "of().p <<= af()[i()]",
     "of().p >>>= af()[i()]",
-])("Operator assignment to complex property statements (%p)", statement => {
+])("Operator assignment to complex property statements (%j)", statement => {
     util.testFunction`
         let o = { p: 3 };
         let a = [6];
@@ -240,7 +240,7 @@ test.each([
     "of().p.d ^= af()[i()][i()]",
     "of().p.d <<= af()[i()][i()]",
     "of().p.d >>>= af()[i()][i()]",
-])("Operator assignment to complex deep property statements (%p)", statement => {
+])("Operator assignment to complex deep property statements (%j)", statement => {
     util.testFunction`
         let o = { p: { d: 3 } };
         let a = [[7, 6], [11, 13]];
@@ -272,7 +272,7 @@ test.each([
     "x + (y += 7)",
     "x + (y += 7)",
     "x++ + (y += 7)",
-])("Operator assignment expressions (%p)", expression => {
+])("Operator assignment expressions (%j)", expression => {
     util.testFunction`
         let x = 3;
         let y = 6;
@@ -300,7 +300,7 @@ test.each([
     "o.p + (a[0] += 7)",
     "o.p += (a[0] += 7)",
     "o.p++ + (a[0] += 7)",
-])("Operator assignment to simple property expressions (%p)", expression => {
+])("Operator assignment to simple property expressions (%j)", expression => {
     util.testFunction`
         let o = { p: 3 };
         let a = [6];
@@ -328,7 +328,7 @@ test.each([
     "of().p + (af()[i()] += 7)",
     "of().p += (af()[i()] += 7)",
     "of().p++ + (af()[i()] += 7)",
-])("Operator assignment to complex property expressions (%p)", expression => {
+])("Operator assignment to complex property expressions (%j)", expression => {
     util.testFunction`
         let o = { p: 3 };
         let a = [6];
@@ -376,7 +376,7 @@ test("local multiple variable declaration referencing self indirectly", () => {
     `.expectToMatchJsResult();
 });
 
-describe.each(["x &&= y", "x ||= y"])("boolean compound assignment (%p)", assignment => {
+describe.each(["x &&= y", "x ||= y"])("boolean compound assignment (%j)", assignment => {
     const booleanCases = [
         [false, false],
         [false, true],

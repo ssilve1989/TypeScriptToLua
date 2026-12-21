@@ -55,7 +55,7 @@ describe("module import/export elision", () => {
         'export type * from "module";',
         'export type * as ns from "module";',
         'export { type Type } from "module";',
-    ])("should elide type-only re-exports (%p)", exportStatement => {
+    ])("should elide type-only re-exports (%j)", exportStatement => {
         util.testModule`
             ${exportStatement}
         `
@@ -70,7 +70,7 @@ describe("module import/export elision", () => {
         };
 
         test.each(['import type { Type } from "module";', 'import type * as module from "module";'])(
-            "should elide type-only imports (%p)",
+            "should elide type-only imports (%j)",
             importStatement => {
                 util.testModule`
                 ${importStatement}
@@ -83,7 +83,7 @@ describe("module import/export elision", () => {
             'export type { Type } from "module";',
             'export type * from "module";',
             'export type * as ns from "module";',
-        ])("should elide type-only re-exports (%p)", exportStatement => {
+        ])("should elide type-only re-exports (%j)", exportStatement => {
             util.testModule`
                 ${exportStatement}
             `
@@ -126,7 +126,7 @@ describe("module import/export elision", () => {
 });
 
 test.each(["ke-bab", "dollar$", "singlequote'", "hash#", "s p a c e", "ɥɣɎɌͼƛಠ", "_̀ः٠‿"])(
-    "Import module names with invalid lua identifier characters (%p)",
+    "Import module names with invalid lua identifier characters (%j)",
     name => {
         util.testModule`
             import { foo } from "./${name}";
@@ -138,7 +138,7 @@ test.each(["ke-bab", "dollar$", "singlequote'", "hash#", "s p a c e", "ɥɣɎɌ�
     }
 );
 
-test.each(["export default value;", "export { value as default };"])("Export Default From (%p)", exportStatement => {
+test.each(["export default value;", "export { value as default };"])("Export Default From (%j)", exportStatement => {
     util.testModule`
         export { default } from "./module";
     `
@@ -251,7 +251,7 @@ const reassignmentTestCases = [
     "({ x = 1 } = { x: undefined })",
 ];
 
-test.each(reassignmentTestCases)("export specifier with reassignment afterwards (%p)", reassignment => {
+test.each(reassignmentTestCases)("export specifier with reassignment afterwards (%j)", reassignment => {
     util.testModule`
         let x = 0;
         export { x };
@@ -259,7 +259,7 @@ test.each(reassignmentTestCases)("export specifier with reassignment afterwards 
     `.expectToMatchJsResult();
 });
 
-test.each(reassignmentTestCases)("export specifier fork (%p)", reassignment => {
+test.each(reassignmentTestCases)("export specifier fork (%j)", reassignment => {
     util.testModule`
         let x = 0;
         export { x as a };

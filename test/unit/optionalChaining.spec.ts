@@ -1,7 +1,7 @@
 import { notAllowedOptionalAssignment } from "../../src/transformation/utils/diagnostics";
 import * as util from "../util";
 
-test.each(["null", "undefined", '{ foo: "foo" }'])("optional chaining (%p)", value => {
+test.each(["null", "undefined", '{ foo: "foo" }'])("optional chaining (%j)", value => {
     util.testFunction`
         const obj = ${value} as {foo: string} | null | undefined;
         return obj?.foo;
@@ -21,7 +21,7 @@ test("long optional chain", () => {
     // should use "and" expression
 });
 
-test.each(["undefined", "{}", "{ foo: {} }", "{ foo: {bar: 'baz'}}"])("nested optional chaining (%p)", value => {
+test.each(["undefined", "{}", "{ foo: {} }", "{ foo: {bar: 'baz'}}"])("nested optional chaining (%j)", value => {
     util.testFunction`
         const obj = ${value} as { foo?: { bar?: string } } | undefined;
         return obj?.foo?.bar;
@@ -29,7 +29,7 @@ test.each(["undefined", "{}", "{ foo: {} }", "{ foo: {bar: 'baz'}}"])("nested op
 });
 
 test.each(["undefined", "{}", "{ foo: {} }", "{ foo: {bar: 'baz'}}"])(
-    "nested optional chaining combined with coalescing (%p)",
+    "nested optional chaining combined with coalescing (%j)",
     value => {
         util.testFunction`
         const obj = ${value} as { foo?: { bar?: string } } | undefined;
@@ -38,7 +38,7 @@ test.each(["undefined", "{}", "{ foo: {} }", "{ foo: {bar: 'baz'}}"])(
     }
 );
 
-test.each(["[1, 2, 3, 4]", "undefined"])("optional array access (%p)", value => {
+test.each(["[1, 2, 3, 4]", "undefined"])("optional array access (%j)", value => {
     util.testFunction`
         const arr: number[] | undefined = ${value};
         return arr?.[2];
@@ -46,7 +46,7 @@ test.each(["[1, 2, 3, 4]", "undefined"])("optional array access (%p)", value => 
 });
 
 test.each(["[1, [2, [3, [4, 5]]]]", "[1, [2, [3, undefined]]] ", "[1, undefined]"])(
-    "optional element access nested (%p)",
+    "optional element access nested (%j)",
     value => {
         util.testFunction`
         const arr: [number, [number, [number, [number, number] | undefined]]] | [number, undefined] = ${value};
@@ -56,7 +56,7 @@ test.each(["[1, [2, [3, [4, 5]]]]", "[1, [2, [3, undefined]]] ", "[1, undefined]
 );
 
 test.each(["{ }", "{ a: { } }", "{ a: { b: [{ c: 10 }] } }"])(
-    "optional nested element access properties (%p)",
+    "optional nested element access properties (%j)",
     value => {
         util.testFunction`
         const obj: {a?: {b?: Array<{c: number }> } } = ${value};
@@ -233,7 +233,7 @@ test("does not crash when incorrectly used in assignment (#1044)", () => {
 });
 
 describe("optional chaining function calls", () => {
-    test.each(["() => 4", "undefined"])("stand-alone optional function (%p)", value => {
+    test.each(["() => 4", "undefined"])("stand-alone optional function (%j)", value => {
         util.testFunction`
             const f = (${value}) as (() => number) | undefined;
             return f?.();
@@ -305,7 +305,7 @@ describe("optional chaining function calls", () => {
         test.each([
             ["undefined", undefined],
             ["{foo: 0}", true],
-        ])("LuaTable: %p", (expr, value) => {
+        ])("LuaTable: %j", (expr, value) => {
             util.testFunction`
             const table: LuaTable = ${expr} as any
             const bar = table?.has("foo")
@@ -315,7 +315,7 @@ describe("optional chaining function calls", () => {
                 .expectToEqual(value);
         });
 
-        test.each(["undefined", "foo"])("Function call: %p", e => {
+        test.each(["undefined", "foo"])("Function call: %j", e => {
             util.testFunction`
             const result = []
             function foo(this: unknown, arg: unknown) {
@@ -326,7 +326,7 @@ describe("optional chaining function calls", () => {
         `.expectToMatchJsResult();
         });
 
-        test.each([undefined, "[1, 2, 3, 4]"])("Array: %p", expr => {
+        test.each([undefined, "[1, 2, 3, 4]"])("Array: %j", expr => {
             util.testFunction`
             const value = ${expr} as any[] | undefined;
             return value?.map(x=>x+1);

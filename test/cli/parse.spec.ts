@@ -68,7 +68,7 @@ describe("command line", () => {
     });
 
     describe("boolean options", () => {
-        test.each([true, false])("should parse booleans (%p)", value => {
+        test.each([true, false])("should parse booleans (%j)", value => {
             const result = tstl.parseCommandLine(["--noHeader", value.toString()]);
 
             expect(result.errors).not.toHaveDiagnostics();
@@ -212,7 +212,7 @@ describe("tsconfig", () => {
     });
 
     describe("boolean options", () => {
-        test.each([true, false])("should parse booleans (%p)", value => {
+        test.each([true, false])("should parse booleans (%j)", value => {
             const result = parseConfigFileContent({ tstl: { noHeader: value } });
 
             expect(result.errors).not.toHaveDiagnostics();
@@ -260,7 +260,7 @@ describe("tsconfig", () => {
 
             ["noResolvePaths", [], { noResolvePaths: [] }],
             ["noResolvePaths", ["path1", "path2"], { noResolvePaths: ["path1", "path2"] }],
-        ])("{ %p: %p }", (optionName, value, expected) => {
+        ])("{ %j: %j }", (optionName, value, expected) => {
             const result = parseConfigFileContent({ tstl: { [optionName]: value } });
 
             expect(result.errors).not.toHaveDiagnostics();

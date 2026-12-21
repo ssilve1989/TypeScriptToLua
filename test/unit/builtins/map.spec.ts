@@ -96,7 +96,7 @@ test.each([
     '[["b", "c"], ["a", null]]',
     '[["a", null], ["b", "c"]]',
     '[["b", "c"], ["a", null], ["x", "y"]]',
-])("map (%p) has null", entries => {
+])("map (%j) has null", entries => {
     util.testFunction`
         let mymap = new Map(${entries});
         return mymap.has("a");
@@ -108,7 +108,7 @@ test.each([
     '[["b", "c"], ["a", undefined]]',
     '[["a", undefined], ["b", "c"]]',
     '[["b", "c"], ["a", undefined], ["x", "y"]]',
-])("map (%p) has undefined", entries => {
+])("map (%j) has undefined", entries => {
     util.testFunction`
         let mymap = new Map(${entries});
         return mymap.has("a");

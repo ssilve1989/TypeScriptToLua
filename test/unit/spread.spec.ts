@@ -18,11 +18,11 @@ const arrayLiteralCases = [
 describe.each(["function call", "array literal"] as const)("in %s", kind => {
     const factory = (code: string) => (kind === "function call" ? `((...args: any[]) => args)(${code})` : `[${code}]`);
 
-    test.each(arrayLiteralCases)("of array literal (%p)", expression => {
+    test.each(arrayLiteralCases)("of array literal (%j)", expression => {
         util.testExpression(factory(expression)).expectToMatchJsResult();
     });
 
-    test.each(arrayLiteralCases)("of multi return call (%p)", expression => {
+    test.each(arrayLiteralCases)("of multi return call (%j)", expression => {
         util.testFunction`
             function tuple(...args: any[]) {
                 return $multi(...args);
@@ -38,7 +38,7 @@ describe.each(["function call", "array literal"] as const)("in %s", kind => {
         util.testExpression(factory('..."spread", ..."string"')).expectToMatchJsResult();
     });
 
-    test.each(["", "string", "string with spaces", "string 1 2 3"])("of string literal (%p)", str => {
+    test.each(["", "string", "string with spaces", "string 1 2 3"])("of string literal (%j)", str => {
         util.testExpression(factory(`...${formatCode(str)}`)).expectToMatchJsResult();
     });
 
@@ -115,7 +115,7 @@ describe("in object literal", () => {
         "{ ...{ x: true }, ...{ y: true, z: true } }",
         "{ ...{ x: false }, x: true }",
         "{ ...{ x: false }, x: false, ...{ x: true } }",
-    ])("of object literal (%p)", expression => {
+    ])("of object literal (%j)", expression => {
         util.testExpression(expression)
             .ignoreDiagnostics([2783]) // duplicate property in spread — intentional, testing spread override behavior
             .expectToMatchJsResult();
@@ -128,7 +128,7 @@ describe("in object literal", () => {
         "{ ...(null as any), ...(undefined as any) }",
         "{ ...(undefined as any), ...{ a: 1 } }",
         "{ ...(null as any), b: 2 }",
-    ])("of short-circuited operand (%p)", expression => {
+    ])("of short-circuited operand (%j)", expression => {
         util.testExpression(expression).expectToMatchJsResult();
     });
 
@@ -143,7 +143,7 @@ describe("in object literal", () => {
     test.each([
         ["literal", "const object = { ...[0, 1, 2] };"],
         ["reference", "const array = [0, 1, 2]; const object = { ...array };"],
-    ])("of array %p", (_name, expressionToCreateObject) => {
+    ])("of array %j", (_name, expressionToCreateObject) => {
         util.testFunction`
             ${expressionToCreateObject}
             return { "0": object[0], "1": object[1], "2": object[2] };

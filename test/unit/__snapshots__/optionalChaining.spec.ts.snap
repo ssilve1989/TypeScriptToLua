@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Unsupported optional chains Builtin global method: code 1`] = `
+exports[`Unsupported optional chains > Builtin global method > code 1`] = `
 "local ____lualib = require("lualib_bundle")
 local __TS__Number = ____lualib.__TS__Number
 local ____opt_0 = Number
@@ -9,18 +9,18 @@ if ____opt_0 ~= nil then
 end"
 `;
 
-exports[`Unsupported optional chains Builtin global method: diagnostics 1`] = `"main.ts(2,17): error TSTL: Optional calls are not supported for builtin or language extension functions."`;
+exports[`Unsupported optional chains > Builtin global method > diagnostics 1`] = `"main.ts(2,17): error TSTL: Optional calls are not supported for builtin or language extension functions."`;
 
-exports[`Unsupported optional chains Builtin global property: code 1`] = `
+exports[`Unsupported optional chains > Builtin global property > code 1`] = `
 "local ____opt_0 = console
 if ____opt_0 ~= nil then
     print("3")
 end"
 `;
 
-exports[`Unsupported optional chains Builtin global property: diagnostics 1`] = `"main.ts(2,17): error TSTL: Optional calls are not supported for builtin or language extension functions."`;
+exports[`Unsupported optional chains > Builtin global property > diagnostics 1`] = `"main.ts(2,17): error TSTL: Optional calls are not supported for builtin or language extension functions."`;
 
-exports[`Unsupported optional chains Builtin prototype method: code 1`] = `
+exports[`Unsupported optional chains > Builtin prototype method > code 1`] = `
 "local ____lualib = require("lualib_bundle")
 local __TS__ArrayForEach = ____lualib.__TS__ArrayForEach
 local ____opt_0 = ({1, 2, 3, 4}).forEach
@@ -33,9 +33,9 @@ if ____opt_0 ~= nil then
 end"
 `;
 
-exports[`Unsupported optional chains Builtin prototype method: diagnostics 1`] = `"main.ts(2,17): error TSTL: Optional calls are not supported for builtin or language extension functions."`;
+exports[`Unsupported optional chains > Builtin prototype method > diagnostics 1`] = `"main.ts(2,17): error TSTL: Optional calls are not supported for builtin or language extension functions."`;
 
-exports[`Unsupported optional chains Compile members only: code 1`] = `
+exports[`Unsupported optional chains > Compile members only > code 1`] = `
 "local ____exports = {}
 function ____exports.__main(self)
     ---
@@ -58,15 +58,15 @@ end
 return ____exports"
 `;
 
-exports[`Unsupported optional chains Compile members only: diagnostics 1`] = `"main.ts(10,17): error TSTL: Optional calls are not supported on enums marked with @compileMembersOnly."`;
+exports[`Unsupported optional chains > Compile members only > diagnostics 1`] = `"main.ts(10,17): error TSTL: Optional calls are not supported on enums marked with @compileMembersOnly."`;
 
-exports[`Unsupported optional chains Language extensions: code 1`] = `
+exports[`Unsupported optional chains > Language extensions > code 1`] = `
 "local ____opt_0 = ({}).has
 if ____opt_0 ~= nil then
 end"
 `;
 
-exports[`Unsupported optional chains Language extensions: diagnostics 1`] = `
+exports[`Unsupported optional chains > Language extensions > diagnostics 1`] = `
 "main.ts(2,17): error TSTL: Optional calls are not supported for builtin or language extension functions.
 main.ts(2,17): error TSTL: This language extension must be called as a method."
 `;

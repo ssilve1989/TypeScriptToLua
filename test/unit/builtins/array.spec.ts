@@ -98,7 +98,7 @@ describe("access", () => {
         { member: "firstElement()", expected: 3 },
         { member: "name", expected: "array" },
         { member: "length", expected: 1 },
-    ])("derived array (.%p)", ({ member, expected }) => {
+    ])("derived array (.%j)", ({ member, expected }) => {
         const luaHeader = `
             local array = {
                 name = "array",
@@ -164,13 +164,13 @@ describe("array.length", () => {
             util.testExpression`[1, 2, 3].length = ${length}`.expectToEqual(length);
         });
 
-        test.each([-1, -7, 0.1])("throws on invalid values (%p)", length => {
+        test.each([-1, -7, 0.1])("throws on invalid values (%j)", length => {
             util.testFunction`
                 [1, 2, 3].length = ${length};
             `.expectToEqual(new util.ExecutionError(`invalid array length: ${length}`));
         });
 
-        test.each([NaN, Infinity, -Infinity])("throws on invalid special values (%p)", length => {
+        test.each([NaN, Infinity, -Infinity])("throws on invalid special values (%j)", length => {
             // Need to get the actual lua tostring version of inf/nan
             // this is platform dependent so we can/should not hardcode it
             const luaSpecialValueString = util.testExpression`(${length}).toString()`.getLuaExecutionResult();
@@ -305,7 +305,7 @@ describe("at", () => {
     });
 });
 
-test("array.forEach (%p)", () => {
+test("array.forEach (%j)", () => {
     util.testFunction`
         const array = [0, 1, 2, 3];
         array.forEach((elem, index) => {
@@ -323,7 +323,7 @@ test.each([
     { array: [0, 2, 4, 8], predicate: "elem > 7" },
     { array: [0, 2, 4, 8], predicate: "true" },
     { array: [0, 2, 4, 8], predicate: "false" },
-])("array.find (%p)", ({ array, predicate }) => {
+])("array.find (%j)", ({ array, predicate }) => {
     util.testFunction`
         const array: number[] = ${util.formatCode(array)};
         return array.find((elem, index, arr) => ${predicate} && arr[index] === elem);
@@ -335,7 +335,7 @@ test.each([
     { array: [0, 2, 4, 8], searchElement: 10 },
     { array: [0, 2, 4, 8], searchElement: 0 },
     { array: [0, 2, 4, 8], searchElement: 8 },
-])("array.findIndex (%p)", ({ array, searchElement }) => {
+])("array.findIndex (%j)", ({ array, searchElement }) => {
     util.testFunction`
         const array: number[] = ${util.formatCode(array)};
         return array.findIndex((elem, index, arr) => elem === ${searchElement} && arr[index] === elem);
@@ -349,7 +349,7 @@ test.each([
     { array: [1, 2, 3, 4], func: "x => -x" },
     { array: [0, 1, 2, 3], func: "x => x+2" },
     { array: [0, 1, 2, 3], func: "x => x%2 == 0 ? x + 1 : x - 1" },
-])("array.map (%p)", ({ array, func }) => {
+])("array.map (%j)", ({ array, func }) => {
     util.testExpression`${util.formatCode(array)}.map(${func})`.expectToMatchJsResult();
 });
 
@@ -361,7 +361,7 @@ test.each([
     { array: [0, -1, -2, -3], func: "x => x < 0" },
     { array: [0, 1, 2, 3], func: "() => true" },
     { array: [0, 1, 2, 3], func: "() => false" },
-])("array.filter (%p)", ({ array, func }) => {
+])("array.filter (%j)", ({ array, func }) => {
     util.testExpression`${util.formatCode(array)}.filter(${func})`.expectToMatchJsResult();
 });
 
@@ -370,7 +370,7 @@ test.each([
     { array: [0, 1, 2, 3], func: "x => x > 1" },
     { array: [false, true, false], func: "x => x" },
     { array: [true, true, true], func: "x => x" },
-])("array.every (%p)", ({ array, func }) => {
+])("array.every (%j)", ({ array, func }) => {
     util.testExpression`${util.formatCode(array)}.every(${func})`.expectToMatchJsResult();
 });
 
@@ -379,7 +379,7 @@ test.each([
     { array: [0, 1, 2, 3], func: "x => x > 1" },
     { array: [false, true, false], func: "x => x" },
     { array: [true, true, true], func: "x => x" },
-])("array.some (%p)", ({ array, func }) => {
+])("array.some (%j)", ({ array, func }) => {
     util.testExpression`${util.formatCode(array)}.some(${func})`.expectToMatchJsResult();
 });
 
@@ -392,7 +392,7 @@ test.each([
     { array: [0, 1, 2, 3], args: [-3, -1] },
     { array: [0, 1, 2, 3, 4, 5], args: [1, 3] },
     { array: [0, 1, 2, 3, 4, 5], args: [3] },
-])("array.slice (%p)", ({ array, args }) => {
+])("array.slice (%j)", ({ array, args }) => {
     const argumentString = util.formatCode(...args);
     util.testExpression`${util.formatCode(array)}.slice(${argumentString})`.expectToMatchJsResult();
 });
@@ -420,7 +420,7 @@ test.each([
     { array: [0, 1, 2, 3, 4, 5], start: -3, deleteCount: 2 },
     { array: [0, 1, 2, 3], start: 1, deleteCount: undefined },
     { array: [0, 1, 2, 3], start: 1, deleteCount: null },
-])("array.splice (%p)", ({ array, start, deleteCount, newElements = [] }) => {
+])("array.splice (%j)", ({ array, start, deleteCount, newElements = [] }) => {
     const deleteCountCode =
         deleteCount === undefined
             ? "undefined as any"
@@ -449,7 +449,7 @@ test.each([
     { array: [false, true, false, false], start: 1, deleteCount: 1 },
     { array: [true, false], start: 0, deleteCount: 0, newElements: [true] },
     { array: [true, false, false, true], start: 0, deleteCount: 2, newElements: [false] },
-])("array.splice keeps false elements (%p)", ({ array, start, deleteCount, newElements = [] }) => {
+])("array.splice keeps false elements (%j)", ({ array, start, deleteCount, newElements = [] }) => {
     const newElementsCode = newElements.length > 0 ? ", " + util.formatCode(...newElements) : "";
     util.testFunction`
         const array: boolean[] = ${util.formatCode(array)};
@@ -473,7 +473,7 @@ test.each([
     { array: [1, 2, 3], args: [4, [5, 6], 7] },
     { array: [1, 2, 3], args: ["test", [5, 6], 7, ["test1", "test2"]] },
     { array: [1, 2, "test"], args: ["test", ["test1", "test2"]] },
-])("array.concat (%p)", ({ array, args }) => {
+])("array.concat (%j)", ({ array, args }) => {
     util.testFunction`
         const array: any[] = ${util.formatCode(array)};
         return array.concat(${util.formatCode(...args)});
@@ -489,7 +489,7 @@ test.each([
     { array: [1, [2], 3], includes: 2 },
     { array: [1, NaN, 3], includes: NaN },
     { array: [1, 2, 3], includes: NaN },
-])("array.includes (%p)", ({ array, includes }) => {
+])("array.includes (%j)", ({ array, includes }) => {
     util.testExpressionTemplate`${array}.includes(${includes})`.expectToMatchJsResult();
 });
 
@@ -509,7 +509,7 @@ test.each([
     { array: [1, 2, 3], includes: 2, fromIndex: -2 },
     { array: [1, 2, 3], includes: 2, fromIndex: -3 },
     { array: [1, 2, 3], includes: 2, fromIndex: -4 },
-])("array.includes with fromIndex (%p)", ({ array, includes, fromIndex }) => {
+])("array.includes with fromIndex (%j)", ({ array, includes, fromIndex }) => {
     util.testExpressionTemplate`${array}.includes(${includes}, ${fromIndex})`.expectToMatchJsResult();
 });
 
@@ -520,7 +520,7 @@ test.each([
     { array: ["test1", "test2"], separator: ";" },
     { array: ["test1", "test2"], separator: "" },
     { array: [1, "2"] },
-])("array.join (%p)", ({ array, separator }) => {
+])("array.join (%j)", ({ array, separator }) => {
     util.testExpression`${util.formatCode(array)}.join(${util.formatCode(separator)})`.expectToMatchJsResult();
 });
 
@@ -548,7 +548,7 @@ test.each([
     { array: ["test1", "test2", "test3"], args: ["test1", 2] },
     { array: ["test1", "test2", "test3"], args: ["test1", -2] },
     { array: ["test1", "test2", "test3"], args: ["test1", 12] },
-])("array.indexOf (%p)", ({ array, args }) => {
+])("array.indexOf (%j)", ({ array, args }) => {
     util.testExpression`${util.formatCode(array)}.indexOf(${util.formatCode(...args)})`.expectToMatchJsResult();
 });
 
@@ -558,7 +558,7 @@ test.each([
     { args: "...[1, 2, 3]" },
     { args: "1, 2, ...[3, 4]" },
     { args: "1, 2, ...[3, 4], 5" },
-])("array.push (%p)", ({ args }) => {
+])("array.push (%j)", ({ args }) => {
     util.testFunction`
         const array = [0];
         const value = array.push(${args});
@@ -589,7 +589,7 @@ test.each(["[1, 2, 3]", "undefined"])("array push on optional array", value => {
 test.each([
     { array: [1, 2, 3], expected: [3, 2] },
     { array: [1, 2, 3, null], expected: [3, 2] },
-])("array.pop (%p)", ({ array, expected }) => {
+])("array.pop (%j)", ({ array, expected }) => {
     util.testFunction`
         const array = ${util.formatCode(array)};
         const value = array.pop();
@@ -598,7 +598,7 @@ test.each([
 });
 
 test.each([{ array: [1, 2, 3] }, { array: [1, 2, 3, 4] }, { array: [1] }, { array: [] }])(
-    "array.reverse (%p)",
+    "array.reverse (%j)",
     ({ array }) => {
         util.testFunction`
             const array: number[] = ${util.formatCode(array)};
@@ -608,7 +608,7 @@ test.each([{ array: [1, 2, 3] }, { array: [1, 2, 3, 4] }, { array: [1] }, { arra
     }
 );
 
-test.each([{ array: [1, 2, 3] }, { array: [1] }, { array: [] }])("array.shift (%p)", ({ array }) => {
+test.each([{ array: [1, 2, 3] }, { array: [1] }, { array: [] }])("array.shift (%j)", ({ array }) => {
     util.testFunction`
         const array: number[] = ${util.formatCode(array)};
         const value = array.shift();
@@ -621,7 +621,7 @@ test.each([
     { array: [], args: [] },
     { array: [1], args: [] },
     { array: [], args: [1] },
-])("array.unshift (%p)", ({ array, args }) => {
+])("array.unshift (%j)", ({ array, args }) => {
     util.testFunction`
         const array: number[] = ${util.formatCode(array)};
         const value = array.unshift(${util.formatCode(...args)});
@@ -629,7 +629,7 @@ test.each([
     `.expectToMatchJsResult();
 });
 
-test.each([{ array: [4, 5, 3, 2, 1] }, { array: [1] }, { array: [] }])("array.sort (%p)", ({ array }) => {
+test.each([{ array: [4, 5, 3, 2, 1] }, { array: [1] }, { array: [] }])("array.sort (%j)", ({ array }) => {
     util.testFunctionTemplate`
         const array: number[] = ${array};
         array.sort();
@@ -641,7 +641,7 @@ test.each([
     { array: [1, 2, 3, 4, 5], compare: (a: number, b: number) => a - b },
     { array: ["4", "5", "3", "2", "1"], compare: (a: string, b: string) => Number(a) - Number(b) },
     { array: ["4", "5", "3", "2", "1"], compare: (a: string, b: string) => Number(b) - Number(a) },
-])("array.sort with compare function (%p)", ({ array, compare }) => {
+])("array.sort with compare function (%j)", ({ array, compare }) => {
     util.testFunctionTemplate`
         const array = ${array};
         array.sort(${compare});
@@ -656,7 +656,7 @@ test.each([
     { array: [1, [2, 3], 4], depth: 0 },
     { array: [1, [[2], [3]], 4] },
     { array: [1, [[[2], [3]]], 4], depth: Infinity },
-])("array.flat (%p)", ({ array, depth }) => {
+])("array.flat (%j)", ({ array, depth }) => {
     util.testExpressionTemplate`${array}.flat(${depth})`.expectToMatchJsResult();
 });
 
@@ -668,7 +668,7 @@ test.each([
     { array: [1, 2, 3], map: (v: number) => [v, v * 2] },
     { array: [1, 2, 3], map: (v: number) => [v, [v]] },
     { array: [1, 2, 3], map: (v: number, i: number) => [v * 2 * i] },
-])("array.flatMap (%p)", ({ array, map }) => {
+])("array.flatMap (%j)", ({ array, map }) => {
     util.testExpressionTemplate`${array}.flatMap(${map})`.expectToMatchJsResult();
 });
 
@@ -680,7 +680,7 @@ describe.each(["reduce", "reduceRight"])("array.%s", reduce => {
         [[(total, currentItem) => total * currentItem, 10]],
         [[(total, _, index, array) => total + array[index]]],
         [[(a, b) => a + b]],
-    ])("usage (%p)", args => {
+    ])("usage (%j)", args => {
         util.testExpression`[1, 3, 5, 7].${reduce}(${util.formatCode(...args)})`.expectToMatchJsResult();
     });
 
@@ -702,7 +702,7 @@ describe.each(["reduce", "reduceRight"])("array.%s", reduce => {
 });
 
 test.each([{ array: [] }, { array: ["a", "b", "c"] }, { array: [{ foo: "foo" }, { bar: "bar" }] }])(
-    "array.entries (%p)",
+    "array.entries (%j)",
     ({ array }) => {
         util.testFunction`
             const array: any[] = ${util.formatCode(array)};
@@ -738,7 +738,7 @@ const genericChecks = [
     "function generic<T extends number[] & {}>(array: T)",
 ];
 
-test.each(genericChecks)("array constrained generic foreach (%p)", signature => {
+test.each(genericChecks)("array constrained generic foreach (%j)", signature => {
     util.testFunction`
         ${signature}: number {
             let sum = 0;
@@ -753,7 +753,7 @@ test.each(genericChecks)("array constrained generic foreach (%p)", signature => 
     `.expectToMatchJsResult();
 });
 
-test.each(genericChecks)("array constrained generic length (%p)", signature => {
+test.each(genericChecks)("array constrained generic length (%j)", signature => {
     util.testFunction`
         ${signature}: number {
             return array.length;
@@ -763,7 +763,7 @@ test.each(genericChecks)("array constrained generic length (%p)", signature => {
 });
 
 test.each(["[]", '"hello"', "42", "[1, 2, 3]", '{ a: "foo", b: "bar" }'])(
-    "Array.isArray matches JavaScript (%p)",
+    "Array.isArray matches JavaScript (%j)",
     valueString => {
         util.testExpression`Array.isArray(${valueString})`.expectToMatchJsResult();
     }
@@ -782,7 +782,7 @@ test.each([
     "(new Set([1, 2, 3])).values()",
     "[1, 2, 3], value => value * 2",
     "{ length: 3 }, (_, index) => index + 1",
-])("Array.from(%p)", valueString => {
+])("Array.from(%j)", valueString => {
     util.testExpression`Array.from(${valueString})`.expectToMatchJsResult();
 });
 
@@ -798,19 +798,19 @@ test.each([
     '{ length: 3, 0: "a", 1: "b", 2: "c" }',
     "{ length: 3, 0: 10, 1: 20, 2: 30 }",
     "{ 0: true, 1: false, length: 2 }",
-])("Array.from 0-based array-like (%p)", valueString => {
+])("Array.from 0-based array-like (%j)", valueString => {
     util.testExpression`Array.from(${valueString} as any)`.expectToMatchJsResult();
 });
 
 test.each([
     '{ length: 3, 0: "a", 1: "b", 2: "c" }, (x: string) => x + x',
     "{ length: 3, 0: 10, 1: 20, 2: 30 }, (x: number, i: number) => x + i",
-])("Array.from 0-based array-like with mapFn (%p)", valueString => {
+])("Array.from 0-based array-like with mapFn (%j)", valueString => {
     util.testExpression`Array.from(${valueString} as any)`.expectToMatchJsResult();
 });
 
 // Array.of
-test.each(["1, 2, 3", "", "...[1, 2, 3], 4, 5, 6"])("Array.of(%p)", valueString => {
+test.each(["1, 2, 3", "", "...[1, 2, 3], 4, 5, 6"])("Array.of(%j)", valueString => {
     util.testExpression`Array.of(${valueString})`.expectToMatchJsResult();
 });
 
@@ -820,7 +820,7 @@ test("array.prototype.concat issue #738", () => {
 });
 
 test.each(["[1, undefined, 3]", "[1, null, 3]", "[1, undefined, 2, null]"])(
-    "not allowed to use null or undefined in array literals (%p)",
+    "not allowed to use null or undefined in array literals (%j)",
     literal => {
         util.testExpression(literal).expectToHaveDiagnostics([undefinedInArrayLiteral.code]);
     }
@@ -840,19 +840,19 @@ test.each([
     "[1, undefined, undefined, null]",
     "[undefined]",
     "[undefined, null]",
-])("trailing undefined or null are allowed in array literal (%p)", literal => {
+])("trailing undefined or null are allowed in array literal (%j)", literal => {
     util.testExpression(literal).expectToHaveNoDiagnostics();
 });
 
 describe("array.fill", () => {
     test.each(["([] as number[])", "[1]", "[1,2,3,4]"])(
-        "Fills full length of array without other parameters (%p)",
+        "Fills full length of array without other parameters (%j)",
         arr => {
             util.testExpression`${arr}.fill(5)`.expectToMatchJsResult();
         }
     );
 
-    test.each(["[1,2,3]", "[1,2,3,4,5,6]"])("Fills starting from start parameter (%p)", arr => {
+    test.each(["[1,2,3]", "[1,2,3,4,5,6]"])("Fills starting from start parameter (%j)", arr => {
         util.testExpression`${arr}.fill(5, 3)`.expectToMatchJsResult();
     });
 
@@ -875,7 +875,7 @@ describe("array.fill", () => {
 });
 
 // Issue #1218: https://github.com/TypeScriptToLua/TypeScriptToLua/issues/1218
-test.each(["[1, 2, 3]", "undefined"])("prototype call on nullable array (%p)", value => {
+test.each(["[1, 2, 3]", "undefined"])("prototype call on nullable array (%j)", value => {
     util.testFunction`
         function find(arr?: number[]) {
             return arr?.indexOf(2);
@@ -935,11 +935,11 @@ describe("copying array methods", () => {
         });
     });
 
-    test.each(["-1", "-5", "1.7", "-1.7", "-0", "NaN"])("with relative index (%p)", index => {
+    test.each(["-1", "-5", "1.7", "-1.7", "-0", "NaN"])("with relative index (%j)", index => {
         util.testExpression`[1, 2, 3, 4, 5].with(${index}, 10)`.expectToMatchJsResult();
     });
 
-    test.each(["5", "-6", "7.5", "Infinity", "-Infinity"])("with out-of-range index (%p) throws RangeError", index => {
+    test.each(["5", "-6", "7.5", "Infinity", "-Infinity"])("with out-of-range index (%j) throws RangeError", index => {
         util.testFunction`
             const original = [1, 2, 3, 4, 5];
             try {

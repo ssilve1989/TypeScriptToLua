@@ -1,6 +1,6 @@
 import * as util from "../util";
 
-test.each(["0", "1", '"a"'])("void evaluates to undefined (%p)", value => {
+test.each(["0", "1", '"a"'])("void evaluates to undefined (%j)", value => {
     util.testExpression`void (${value})`.expectToMatchJsResult();
 });
 

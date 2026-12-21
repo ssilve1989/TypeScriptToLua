@@ -1,11 +1,11 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`shebang CRLF 1`] = `
+exports[`shebang > CRLF 1`] = `
 "#!/usr/bin/env lua
 foo = true"
 `;
 
-exports[`shebang LF 1`] = `
+exports[`shebang > LF 1`] = `
 "#!/usr/bin/env lua
 foo = true"
 `;

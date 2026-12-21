@@ -20,35 +20,35 @@ const validTsInvalidLuaKeywordNames = [
 const invalidLuaNames = [...invalidLuaCharNames, ...luaKeywords];
 const validTsInvalidLuaNames = [...invalidLuaCharNames, ...validTsInvalidLuaKeywordNames];
 
-test.each(validTsInvalidLuaNames)("invalid lua identifier name (%p)", name => {
+test.each(validTsInvalidLuaNames)("invalid lua identifier name (%j)", name => {
     util.testFunction`
         const ${name} = "foobar";
         return ${name};
     `.expectToMatchJsResult();
 });
 
-test.each([...luaKeywords.values()])("lua keyword as property name (%p)", keyword => {
+test.each([...luaKeywords.values()])("lua keyword as property name (%j)", keyword => {
     util.testFunction`
         const x = { ${keyword}: "foobar" };
         return x.${keyword};
     `.expectToMatchJsResult();
 });
 
-test.each(validTsInvalidLuaKeywordNames)("destructuring lua keyword (%p)", keyword => {
+test.each(validTsInvalidLuaKeywordNames)("destructuring lua keyword (%j)", keyword => {
     util.testFunction`
         const { foo: ${keyword} } = { foo: "foobar" };
         return ${keyword};
     `.expectToMatchJsResult();
 });
 
-test.each(validTsInvalidLuaKeywordNames)("destructuring shorthand lua keyword (%p)", keyword => {
+test.each(validTsInvalidLuaKeywordNames)("destructuring shorthand lua keyword (%j)", keyword => {
     util.testFunction`
         const { ${keyword} } = { ${keyword}: "foobar" };
         return ${keyword};
     `.expectToMatchJsResult();
 });
 
-test.each(invalidLuaNames)("lua keyword or invalid identifier as method call (%p)", name => {
+test.each(invalidLuaNames)("lua keyword or invalid identifier as method call (%j)", name => {
     util.testFunction`
         const foo = {
             ${name}(arg: string) { return "foo" + arg; }
@@ -57,7 +57,7 @@ test.each(invalidLuaNames)("lua keyword or invalid identifier as method call (%p
     `.expectToMatchJsResult();
 });
 
-test.each(invalidLuaNames)("lua keyword or invalid identifier as complex method call (%p)", name => {
+test.each(invalidLuaNames)("lua keyword or invalid identifier as complex method call (%j)", name => {
     util.testFunction`
         const foo = {
             ${name}(arg: string) { return "foo" + arg; }
@@ -77,7 +77,7 @@ test.each([
     "module local { export const bar: any; }",
     "enum local {}",
     "function local() {}",
-])("ambient identifier cannot be a lua keyword (%p)", statement => {
+])("ambient identifier cannot be a lua keyword (%j)", statement => {
     util.testModule`
         declare ${statement}
         local;
@@ -95,7 +95,7 @@ test.each([
     "namespace $$$ { export const bar: any; }",
     "enum $$$ {}",
     "function $$$(): void;",
-])("ambient identifier must be a valid lua identifier (%p)", statement => {
+])("ambient identifier must be a valid lua identifier (%j)", statement => {
     util.testModule`
         declare ${statement}
         $$$;
@@ -103,7 +103,7 @@ test.each([
 });
 
 test.each(validTsInvalidLuaNames)(
-    "ambient identifier must be a valid lua identifier (object literal shorthand) (%p)",
+    "ambient identifier must be a valid lua identifier (object literal shorthand) (%j)",
     name => {
         util.testModule`
             declare var ${name}: any;
@@ -112,7 +112,7 @@ test.each(validTsInvalidLuaNames)(
     }
 );
 
-test.each(validTsInvalidLuaNames)("undeclared identifier must be a valid lua identifier (%p)", name => {
+test.each(validTsInvalidLuaNames)("undeclared identifier must be a valid lua identifier (%j)", name => {
     util.testModule`
         const foo = ${name};
     `
@@ -121,7 +121,7 @@ test.each(validTsInvalidLuaNames)("undeclared identifier must be a valid lua ide
 });
 
 test.each(validTsInvalidLuaNames)(
-    "undeclared identifier must be a valid lua identifier (object literal shorthand) (%p)",
+    "undeclared identifier must be a valid lua identifier (object literal shorthand) (%j)",
     name => {
         util.testModule`
             const foo = { ${name} };
@@ -131,7 +131,7 @@ test.each(validTsInvalidLuaNames)(
     }
 );
 
-test.each(validTsInvalidLuaNames)("exported values with invalid lua identifier names (%p)", name => {
+test.each(validTsInvalidLuaNames)("exported values with invalid lua identifier names (%j)", name => {
     const testBuilder = util.testModule(`export const ${name} = "foobar";`);
     const lua = testBuilder.getMainLuaCodeChunk();
     const luaResult = testBuilder.getLuaExecutionResult();
@@ -139,7 +139,7 @@ test.each(validTsInvalidLuaNames)("exported values with invalid lua identifier n
     expect(luaResult[name]).toBe("foobar");
 });
 
-test("exported identifiers referenced in namespace (%p)", () => {
+test("exported identifiers referenced in namespace (%j)", () => {
     util.testModule`
         export const foo = "foobar";
         namespace NS {
@@ -149,7 +149,7 @@ test("exported identifiers referenced in namespace (%p)", () => {
     `.expectToMatchJsResult();
 });
 
-test("exported namespace identifiers referenced in different namespace (%p)", () => {
+test("exported namespace identifiers referenced in different namespace (%j)", () => {
     const tsHeader = `
         namespace A {
             export const foo = "foobar";
@@ -161,7 +161,7 @@ test("exported namespace identifiers referenced in different namespace (%p)", ()
     util.testFunction("return A.baz").setTsHeader(tsHeader).expectToMatchJsResult();
 });
 
-test("exported identifiers referenced in nested scope (%p)", () => {
+test("exported identifiers referenced in nested scope (%j)", () => {
     util.testModule`
         export const foo = "foobar";
         namespace A {
@@ -174,7 +174,7 @@ test("exported identifiers referenced in nested scope (%p)", () => {
 });
 
 test.each(validTsInvalidLuaNames)(
-    "exported values with invalid lua identifier names referenced in different scope (%p)",
+    "exported values with invalid lua identifier names referenced in different scope (%j)",
     name => {
         util.testModule`
             export const ${name} = "foobar";
@@ -225,7 +225,7 @@ test.each(validTsInvalidLuaNames)("exported decorated class with invalid lua nam
 describe("unicode identifiers in supporting environments (luajit)", () => {
     const unicodeNames = ["𝛼𝛽𝚫", "ɥɣɎɌͼƛಠ", "_̀ः٠‿"];
 
-    test.each(unicodeNames)("identifier name (%p)", name => {
+    test.each(unicodeNames)("identifier name (%j)", name => {
         util.testFunction`
             const ${name} = "foobar";
             return ${name};
@@ -234,7 +234,7 @@ describe("unicode identifiers in supporting environments (luajit)", () => {
             .expectLuaToMatchSnapshot();
     });
 
-    test.each(unicodeNames)("property name (%p)", name => {
+    test.each(unicodeNames)("property name (%j)", name => {
         util.testFunction`
             const x = { ${name}: "foobar" };
             return x.${name};
@@ -243,7 +243,7 @@ describe("unicode identifiers in supporting environments (luajit)", () => {
             .expectLuaToMatchSnapshot();
     });
 
-    test.each(unicodeNames)("destructuring property name (%p)", name => {
+    test.each(unicodeNames)("destructuring property name (%j)", name => {
         util.testFunction`
             const { foo: ${name} } = { foo: "foobar" };
             return ${name};
@@ -252,7 +252,7 @@ describe("unicode identifiers in supporting environments (luajit)", () => {
             .expectLuaToMatchSnapshot();
     });
 
-    test.each(unicodeNames)("destructuring shorthand (%p)", name => {
+    test.each(unicodeNames)("destructuring shorthand (%j)", name => {
         util.testFunction`
             const { ${name} } = { ${name}: "foobar" };
             return ${name};
@@ -261,7 +261,7 @@ describe("unicode identifiers in supporting environments (luajit)", () => {
             .expectLuaToMatchSnapshot();
     });
 
-    test.each(unicodeNames)("function (%p)", name => {
+    test.each(unicodeNames)("function (%j)", name => {
         util.testFunction`
             function ${name}(arg: string) {
                 return "foo" + arg;
@@ -272,7 +272,7 @@ describe("unicode identifiers in supporting environments (luajit)", () => {
             .expectLuaToMatchSnapshot();
     });
 
-    test.each(unicodeNames)("method (%p)", name => {
+    test.each(unicodeNames)("method (%j)", name => {
         util.testFunction`
             const foo = {
                 ${name}(arg: string) { return "foo" + arg; }
@@ -671,7 +671,7 @@ describe("lua keyword as identifier doesn't interfere with lua's value", () => {
         `.expectToMatchJsResult();
     });
 
-    test.each(["type", "type as type"])("imported variable (%p)", importName => {
+    test.each(["type", "type as type"])("imported variable (%j)", importName => {
         // Can't use expectToMatchJsResult because above is not valid TS/JS
         const luaHeader = 'package.loaded.someModule = {type = "foobar"}';
 
@@ -685,7 +685,7 @@ describe("lua keyword as identifier doesn't interfere with lua's value", () => {
         expect(luaResult.result).toBe("number|foobar");
     });
 
-    test("separately exported variable (%p)", () => {
+    test("separately exported variable (%j)", () => {
         util.testModule`
             const type = "foobar";
             export { type }
@@ -694,7 +694,7 @@ describe("lua keyword as identifier doesn't interfere with lua's value", () => {
         `.expectToMatchJsResult();
     });
 
-    test.each(["type", "type as type"])("re-exported variable with lua keyword as name (%p)", importName => {
+    test.each(["type", "type as type"])("re-exported variable with lua keyword as name (%j)", importName => {
         // Can't use expectToMatchJsResult because above is not valid TS/JS
 
         const luaHeader = 'package.loaded.someModule = {type = "foobar"}';
@@ -731,7 +731,7 @@ describe("lua keyword as identifier doesn't interfere with lua's value", () => {
         `.expectToMatchJsResult();
     });
 
-    test.each(["result", "type ~= nil"])("exported class (%p)", returnExport => {
+    test.each(["result", "type ~= nil"])("exported class (%j)", returnExport => {
         util.testModule`
             export class type {
                 method() { return typeof 0; }
@@ -744,7 +744,7 @@ describe("lua keyword as identifier doesn't interfere with lua's value", () => {
             .expectToMatchJsResult();
     });
 
-    test.each(["result", "type ~= nil"])("subclass of exported class (%p)", returnExport => {
+    test.each(["result", "type ~= nil"])("subclass of exported class (%j)", returnExport => {
         util.testModule`
             export class type {
                 method() { return typeof 0; }
@@ -770,7 +770,7 @@ describe("lua keyword as identifier doesn't interfere with lua's value", () => {
         util.testFunction(code).setTsHeader(tsHeader).expectToMatchJsResult();
     });
 
-    test("exported namespace (%p)", () => {
+    test("exported namespace (%j)", () => {
         util.testModule`
             export namespace type {
                 export const foo = "foobar";
@@ -801,7 +801,7 @@ describe("lua keyword as identifier doesn't interfere with lua's value", () => {
         util.testFunction(code).setTsHeader(tsHeader).expectToMatchJsResult();
     });
 
-    test.each(["result", "type ~= nil"])("exported merged namespace (%p)", returnExport => {
+    test.each(["result", "type ~= nil"])("exported merged namespace (%j)", returnExport => {
         util.testModule`
             export class type {
                 method() { return typeof 0; }

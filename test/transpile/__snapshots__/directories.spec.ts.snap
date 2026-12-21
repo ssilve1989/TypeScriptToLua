@@ -1,29 +1,29 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`should be able to resolve ({"name": "basic", "options": [Object]}) 1`] = `
-[
-  "directories/basic/src/lib/file.lua",
-  "directories/basic/src/main.lua",
-]
-`;
-
-exports[`should be able to resolve ({"name": "basic", "options": [Object]}) 2`] = `
+exports[`should be able to resolve ({"name":"basic","options":{"outDir":"out"}}) 1`] = `
 [
   "directories/basic/out/lib/file.lua",
   "directories/basic/out/main.lua",
 ]
 `;
 
-exports[`should be able to resolve ({"name": "basic", "options": [Object]}) 3`] = `
+exports[`should be able to resolve ({"name":"basic","options":{"rootDir":"src","outDir":"out"}}) 1`] = `
+[
+  "directories/basic/out/lib/file.lua",
+  "directories/basic/out/main.lua",
+]
+`;
+
+exports[`should be able to resolve ({"name":"basic","options":{"rootDir":"src"}}) 1`] = `
 [
   "directories/basic/src/lib/file.lua",
   "directories/basic/src/main.lua",
 ]
 `;
 
-exports[`should be able to resolve ({"name": "basic", "options": [Object]}) 4`] = `
+exports[`should be able to resolve ({"name":"basic","options":{}}) 1`] = `
 [
-  "directories/basic/out/lib/file.lua",
-  "directories/basic/out/main.lua",
+  "directories/basic/src/lib/file.lua",
+  "directories/basic/src/main.lua",
 ]
 `;

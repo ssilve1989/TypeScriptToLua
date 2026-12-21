@@ -14,12 +14,12 @@ test.each([
     "delete tbl['test']",
     "let a = delete tbl.test",
     "delete tbl.test",
-])("Unary expressions basic (%p)", input => {
+])("Unary expressions basic (%j)", input => {
     util.testFunction(input).disableSemanticCheck().expectLuaToMatchSnapshot();
 });
 
 // https://github.com/TypeScriptToLua/TypeScriptToLua/issues/1733
-test.each(["-(-a)", "- -a", "-(-(-a))", "-(-a) * 2", "-(-5)"])("Nested unary minus (%p)", expression => {
+test.each(["-(-a)", "- -a", "-(-(-a))", "-(-a) * 2", "-(-5)"])("Nested unary minus (%j)", expression => {
     util.testFunction`
         let a = 5;
         return ${expression};
@@ -67,20 +67,20 @@ for (const expression of ["3+4", "5-2", "6*3", "6**3", "20/5", "15/10", "15%3"])
 }
 
 test.each(["1==1", "1===1", "1!=1", "1!==1", "1>1", "1>=1", "1<1", "1<=1", "1&&1", "1||1"])(
-    "Binary expressions basic boolean (%p)",
+    "Binary expressions basic boolean (%j)",
     input => {
         util.testExpression(input).expectToMatchJsResult();
     }
 );
 
-test.each(["'key' in obj", "'existingKey' in obj", "0 in obj", "9 in obj"])("Binary expression in (%p)", input => {
+test.each(["'key' in obj", "'existingKey' in obj", "0 in obj", "9 in obj"])("Binary expression in (%j)", input => {
     util.testFunction`
         let obj = { existingKey: 1 };
         return ${input};
     `.expectToMatchJsResult();
 });
 
-test.each(["a+=b", "a-=b", "a*=b", "a/=b", "a%=b", "a**=b"])("Binary expressions overridden operators (%p)", input => {
+test.each(["a+=b", "a-=b", "a*=b", "a/=b", "a%=b", "a**=b"])("Binary expressions overridden operators (%j)", input => {
     util.testFunction`
         let a = 5;
         let b = 3;
@@ -92,7 +92,7 @@ test.each(["a+=b", "a-=b", "a*=b", "a/=b", "a%=b", "a**=b"])("Binary expressions
 const supportedInAll = ["~a", "a&b", "a&=b", "a|b", "a|=b", "a^b", "a^=b", "a<<b", "a<<=b", "a>>>b", "a>>>=b"];
 const unsupportedIn53And54 = ["a>>b", "a>>=b"];
 const allBinaryOperators = [...supportedInAll, ...unsupportedIn53And54];
-test.each(allBinaryOperators)("Bitop [5.0] (%p)", input => {
+test.each(allBinaryOperators)("Bitop [5.0] (%j)", input => {
     // Bit operations not supported in 5.0, expect an exception
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua50, luaLibImport: tstl.LuaLibImportKind.None })
@@ -100,7 +100,7 @@ test.each(allBinaryOperators)("Bitop [5.0] (%p)", input => {
         .expectDiagnosticsToMatchSnapshot([unsupportedForTarget.code]);
 });
 
-test.each(allBinaryOperators)("Bitop [5.1] (%p)", input => {
+test.each(allBinaryOperators)("Bitop [5.1] (%j)", input => {
     // Bit operations not supported in 5.1, expect an exception
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua51, luaLibImport: tstl.LuaLibImportKind.None })
@@ -108,49 +108,49 @@ test.each(allBinaryOperators)("Bitop [5.1] (%p)", input => {
         .expectDiagnosticsToMatchSnapshot([unsupportedForTarget.code]);
 });
 
-test.each(allBinaryOperators)("Bitop [JIT] (%p)", input => {
+test.each(allBinaryOperators)("Bitop [JIT] (%j)", input => {
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.LuaJIT, luaLibImport: tstl.LuaLibImportKind.None })
         .disableSemanticCheck()
         .expectLuaToMatchSnapshot();
 });
 
-test.each(allBinaryOperators)("Bitop [5.2] (%p)", input => {
+test.each(allBinaryOperators)("Bitop [5.2] (%j)", input => {
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua52, luaLibImport: tstl.LuaLibImportKind.None })
         .disableSemanticCheck()
         .expectLuaToMatchSnapshot();
 });
 
-test.each(supportedInAll)("Bitop [5.3] (%p)", input => {
+test.each(supportedInAll)("Bitop [5.3] (%j)", input => {
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua53, luaLibImport: tstl.LuaLibImportKind.None })
         .disableSemanticCheck()
         .expectLuaToMatchSnapshot();
 });
 
-test.each(supportedInAll)("Bitop [5.4] (%p)", input => {
+test.each(supportedInAll)("Bitop [5.4] (%j)", input => {
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua54, luaLibImport: tstl.LuaLibImportKind.None })
         .disableSemanticCheck()
         .expectLuaToMatchSnapshot();
 });
 
-test.each(supportedInAll)("Bitop [5.5] (%p)", input => {
+test.each(supportedInAll)("Bitop [5.5] (%j)", input => {
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua55, luaLibImport: tstl.LuaLibImportKind.None })
         .disableSemanticCheck()
         .expectLuaToMatchSnapshot();
 });
 
-test.each(unsupportedIn53And54)("Unsupported bitop 5.3 (%p)", input => {
+test.each(unsupportedIn53And54)("Unsupported bitop 5.3 (%j)", input => {
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua53, luaLibImport: tstl.LuaLibImportKind.None })
         .disableSemanticCheck()
         .expectDiagnosticsToMatchSnapshot([unsupportedRightShiftOperator.code]);
 });
 
-test.each(unsupportedIn53And54)("Unsupported bitop 5.4 (%p)", input => {
+test.each(unsupportedIn53And54)("Unsupported bitop 5.4 (%j)", input => {
     util.testExpression(input)
         .setOptions({ luaTarget: tstl.LuaTarget.Lua54, luaLibImport: tstl.LuaLibImportKind.None })
         .disableSemanticCheck()
@@ -187,7 +187,7 @@ for (const code of ["let a = -5; a >>>= 0; return a;", "let a = -1; a >>>= 16; r
 }
 
 test.each(["1+1", "-1+1", "1*30+4", "1*(3+4)", "1*(3+4*2)", "10-(4+5)"])(
-    "Binary expressions ordering parentheses (%p)",
+    "Binary expressions ordering parentheses (%j)",
     input => {
         util.testExpression(input).expectLuaToMatchSnapshot();
     }
@@ -201,7 +201,7 @@ test("Assignment order of operations is preserved", () => {
     `.expectToMatchJsResult();
 });
 
-test.each(["bar(),foo()", "foo(),bar()", "foo(),bar(),baz()"])("Binary Comma (%p)", input => {
+test.each(["bar(),foo()", "foo(),bar()", "foo(),bar(),baz()"])("Binary Comma (%j)", input => {
     util.testFunction`
         function foo() { return 1; }
         function bar() { return 2; };
@@ -226,7 +226,7 @@ test("Undefined Expression", () => {
     util.testExpression("undefined").expectLuaToMatchSnapshot();
 });
 
-test.each(["i++", "i--", "++i", "--i"])("Incrementor value (%p)", expression => {
+test.each(["i++", "i--", "++i", "--i"])("Incrementor value (%j)", expression => {
     util.testFunction`
         let i = 10;
         return ${expression};
@@ -272,7 +272,7 @@ test.each([
     "Math.log2(2)",
     "Math.log10(2)",
     '"".indexOf("")',
-])("Expression statements (%p)", input => {
+])("Expression statements (%j)", input => {
     util.testFunction`
         function foo() { return 17; }
         const bar = { foo };

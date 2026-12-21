@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Throws error if decorator function has void context: code 1`] = `
+exports[`Throws error if decorator function has void context > code 1`] = `
 "local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local __TS__Decorate = ____lualib.__TS__Decorate
@@ -17,9 +17,9 @@ end
 return ____exports"
 `;
 
-exports[`Throws error if decorator function has void context: diagnostics 1`] = `"main.ts(4,9): error TSTL: Decorator function cannot have 'this: void'."`;
+exports[`Throws error if decorator function has void context > diagnostics 1`] = `"main.ts(4,9): error TSTL: Decorator function cannot have 'this: void'."`;
 
-exports[`class field decorator warns the return value is ignored: code 1`] = `
+exports[`class field decorator warns the return value is ignored > code 1`] = `
 "local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local __TS__Decorate = ____lualib.__TS__Decorate
@@ -40,9 +40,9 @@ end
 return ____exports"
 `;
 
-exports[`class field decorator warns the return value is ignored: diagnostics 1`] = `"main.ts(11,13): warning TSTL: You are using a class field decorator, note that tstl ignores returned value initializers!"`;
+exports[`class field decorator warns the return value is ignored > diagnostics 1`] = `"main.ts(11,13): warning TSTL: You are using a class field decorator, note that tstl ignores returned value initializers!"`;
 
-exports[`legacy experimentalDecorators Throws error if decorator function has void context: code 1`] = `
+exports[`legacy experimentalDecorators > Throws error if decorator function has void context > code 1`] = `
 "local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local __TS__DecorateLegacy = ____lualib.__TS__DecorateLegacy
@@ -59,4 +59,4 @@ end
 return ____exports"
 `;
 
-exports[`legacy experimentalDecorators Throws error if decorator function has void context: diagnostics 1`] = `"main.ts(4,13): error TSTL: Decorator function cannot have 'this: void'."`;
+exports[`legacy experimentalDecorators > Throws error if decorator function has void context > diagnostics 1`] = `"main.ts(4,13): error TSTL: Decorator function cannot have 'this: void'."`;

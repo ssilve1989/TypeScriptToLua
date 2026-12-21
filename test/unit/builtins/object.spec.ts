@@ -5,7 +5,7 @@ test.each([
     { initial: {}, args: [{ a: 3 }] },
     { initial: { a: 3 }, args: [{ a: 5 }] },
     { initial: { a: 3 }, args: [{ b: 5 }, { c: 7 }] },
-])("Object.assign (%p)", ({ initial, args }) => {
+])("Object.assign (%j)", ({ initial, args }) => {
     const argsString = util.formatCode(...args);
     util.testExpression`Object.assign(${util.formatCode(initial)}, ${argsString})`.expectToMatchJsResult();
 });
@@ -20,23 +20,23 @@ test.each([
     "Object.assign({}, null, { a: 1 })",
     "Object.assign({}, undefined, { a: 1 })",
     "Object.assign({ z: 0 }, null, { a: 1 }, undefined, { b: 2 })",
-])("Object.assign skips non-object sources (%p)", expression => {
+])("Object.assign skips non-object sources (%j)", expression => {
     util.testExpression(expression).expectToMatchJsResult();
 });
 
-test.each([{}, { abc: 3 }, { abc: 3, def: "xyz" }])("Object.entries (%p)", obj => {
+test.each([{}, { abc: 3 }, { abc: 3, def: "xyz" }])("Object.entries (%j)", obj => {
     const testBuilder = util.testExpressionTemplate`Object.entries(${obj})`;
     // Need custom matcher because order is not guaranteed in neither JS nor Lua
     expect(testBuilder.getJsExecutionResult()).toEqual(expect.arrayContaining(testBuilder.getLuaExecutionResult()));
 });
 
-test.each([{}, { abc: 3 }, { abc: 3, def: "xyz" }])("Object.keys (%p)", obj => {
+test.each([{}, { abc: 3 }, { abc: 3, def: "xyz" }])("Object.keys (%j)", obj => {
     const testBuilder = util.testExpressionTemplate`Object.keys(${obj})`;
     // Need custom matcher because order is not guaranteed in neither JS nor Lua
     expect(testBuilder.getJsExecutionResult()).toEqual(expect.arrayContaining(testBuilder.getLuaExecutionResult()));
 });
 
-test.each([{}, { abc: "def" }, { abc: 3, def: "xyz" }])("Object.values (%p)", obj => {
+test.each([{}, { abc: "def" }, { abc: 3, def: "xyz" }])("Object.values (%j)", obj => {
     const testBuilder = util.testExpressionTemplate`Object.values(${obj})`;
     // Need custom matcher because order is not guaranteed in neither JS nor Lua
     expect(testBuilder.getJsExecutionResult()).toEqual(expect.arrayContaining(testBuilder.getLuaExecutionResult()));
@@ -145,7 +145,7 @@ describe(".hasOwnProperty()", () => {
 const trueFalseTests = [[true], [false]] as const;
 
 describe("Object.defineProperty", () => {
-    test.each(trueFalseTests)("writable (%p)", value => {
+    test.each(trueFalseTests)("writable (%j)", value => {
         util.testFunction`
             const foo = { bar: true };
             Object.defineProperty(foo, "bar", { writable: ${value} });
@@ -159,7 +159,7 @@ describe("Object.defineProperty", () => {
         `.expectToMatchJsResult();
     });
 
-    test.each(trueFalseTests)("configurable (%p)", value => {
+    test.each(trueFalseTests)("configurable (%j)", value => {
         util.testFunction`
             const foo: { bar?: boolean } = { bar: true };
             Object.defineProperty(foo, "bar", { configurable: ${value} });
@@ -196,7 +196,7 @@ describe("Object.defineProperty", () => {
         ["{ value: true, get: () => true }"],
         ["{ value: true, set: value => {} }"],
         ["{ writable: true, get: () => true }"],
-    ])("invalid descriptor (%p)", props => {
+    ])("invalid descriptor (%j)", props => {
         util.testFunction`
             const foo: any = {};
             let err = false;

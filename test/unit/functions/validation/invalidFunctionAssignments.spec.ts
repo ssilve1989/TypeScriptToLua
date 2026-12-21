@@ -11,7 +11,7 @@ import {
 } from "./functionPermutations";
 
 test.each(invalidTestFunctionAssignments)(
-    "Invalid function variable declaration (%p)",
+    "Invalid function variable declaration (%j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -24,7 +24,7 @@ test.each(invalidTestFunctionAssignments)(
 );
 
 test.each(invalidTestMethodAssignments)(
-    "Invalid object with method variable declaration (%p, %p)",
+    "Invalid object with method variable declaration (%j, %j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -37,7 +37,7 @@ test.each(invalidTestMethodAssignments)(
 );
 
 test.each(invalidTestFunctionAssignments)(
-    "Invalid function assignment (%p)",
+    "Invalid function assignment (%j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -51,7 +51,7 @@ test.each(invalidTestFunctionAssignments)(
 );
 
 test.each(invalidTestMethodAssignments)(
-    "Invalid object with method assignment (%p, %p, %p)",
+    "Invalid object with method assignment (%j, %j, %j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -64,7 +64,7 @@ test.each(invalidTestMethodAssignments)(
     }
 );
 
-test.each(invalidTestFunctionCasts)("Invalid function assignment with cast (%p)", (testFunction, castedFunction) => {
+test.each(invalidTestFunctionCasts)("Invalid function assignment with cast (%j)", (testFunction, castedFunction) => {
     util.testModule`
         ${testFunction.definition ?? ""}
         let fn: typeof ${testFunction.value};
@@ -76,7 +76,7 @@ test.each(invalidTestFunctionCasts)("Invalid function assignment with cast (%p)"
 });
 
 test.each(invalidTestFunctionCasts)(
-    "Invalid object with method assignment with cast (%p, %p, %p)",
+    "Invalid object with method assignment with cast (%j, %j, %j)",
     (testFunction, castedFunction, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -92,7 +92,7 @@ test.each(invalidTestFunctionCasts)(
 );
 
 test.each(invalidTestFunctionAssignments)(
-    "Invalid function argument (%p)",
+    "Invalid function argument (%j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -106,7 +106,7 @@ test.each(invalidTestFunctionAssignments)(
 );
 
 test.each(invalidTestMethodAssignments)(
-    "Invalid object with method argument (%p, %p, %p)",
+    "Invalid object with method argument (%j, %j, %j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -127,7 +127,7 @@ test("Invalid lua lib function argument", () => {
     `.expectDiagnosticsToMatchSnapshot([unsupportedSelfFunctionConversion.code], true);
 });
 
-test.each(invalidTestFunctionCasts)("Invalid function argument with cast (%p)", (testFunction, castedFunction) => {
+test.each(invalidTestFunctionCasts)("Invalid function argument with cast (%j)", (testFunction, castedFunction) => {
     util.testModule`
         ${testFunction.definition ?? ""}
         declare function takesFunction(fn: typeof ${testFunction.value}): void;
@@ -139,7 +139,7 @@ test.each(invalidTestFunctionCasts)("Invalid function argument with cast (%p)", 
 });
 
 test.each(invalidTestFunctionAssignments)(
-    "Invalid function generic argument (%p)",
+    "Invalid function generic argument (%j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -153,7 +153,7 @@ test.each(invalidTestFunctionAssignments)(
 );
 
 test.each(invalidTestFunctionAssignments)(
-    "Invalid function return (%p)",
+    "Invalid function return (%j)",
     (testFunction, functionType, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -168,7 +168,7 @@ test.each(invalidTestFunctionAssignments)(
 );
 
 test.each(invalidTestFunctionCasts)(
-    "Invalid function return with cast (%p)",
+    "Invalid function return with cast (%j)",
     (testFunction, castedFunction, isSelfConversion) => {
         util.testModule`
             ${testFunction.definition ?? ""}
@@ -216,7 +216,7 @@ test.each([
     "(this: void, s1: string, s2: string) => string",
     "{(this: void, s: string): string}",
     "{(this: any, s1: string, s2: string): string}",
-])("Invalid function overload assignment (%p)", assignType => {
+])("Invalid function overload assignment (%j)", assignType => {
     util.testModule`
         interface O {
             (this: any, s1: string, s2: string): string;

@@ -53,7 +53,7 @@ test.each([
     "const y = [...$range(1, 10)];",
     "for (const i of ($range(1, 10, 2))) {}",
     "for (const i of $range(1, 10, 2) as number[]) {}",
-])("$range invalid use (%p)", statement => {
+])("$range invalid use (%j)", statement => {
     util.testFunction`
         ${statement}
     `

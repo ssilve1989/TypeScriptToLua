@@ -94,7 +94,7 @@ test("non-terminated require", () => {
     expect(findLuaRequires("require('abc")).toEqual([]);
 });
 
-describe.each(['"', "'"])("strings with delimiter %p", delimiter => {
+describe.each(['"', "'"])("strings with delimiter %j", delimiter => {
     test("escaped delimiter", () => {
         const lua = `
             require(${delimiter}req1${delimiter});

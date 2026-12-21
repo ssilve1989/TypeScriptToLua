@@ -48,7 +48,7 @@ describe("specified", () => {
         }
     }
 
-    test.each(["", ".", "./"])("current directory (%p)", async () => {
+    test.each(["", ".", "./"])("current directory (%j)", async () => {
         await fs.outputFile("tsconfig.json", "");
         expect(locate(".")).toBe(normalize("tsconfig.json"));
     });

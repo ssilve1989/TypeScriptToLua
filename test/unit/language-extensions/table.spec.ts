@@ -72,7 +72,7 @@ describe("LuaTableGet & LuaTableSet extensions", () => {
         "declare function foo(getTable: LuaTableGet<{}, string, number>): void; foo(getTable);",
         "const foo = (getTable as any)(1, 2);",
         "const foo = [getTable];",
-    ])("invalid use (%p)", statement => {
+    ])("invalid use (%j)", statement => {
         util.testModule`
             declare const getTable: LuaTableGet<{}, string, number>;
             ${statement}
@@ -162,7 +162,7 @@ describe("LuaTableHas extension", () => {
         "declare function foo(tableHas: LuaTableHas<{}, string>): void; foo(tableHas);",
         "const foo = (tableHas as any)(1, 2);",
         "const foo = [tableHas];",
-    ])("invalid use (%p)", statement => {
+    ])("invalid use (%j)", statement => {
         util.testModule`
             declare const tableHas: LuaTableHas<{}, string>;
             ${statement}
@@ -172,7 +172,7 @@ describe("LuaTableHas extension", () => {
     });
 
     test.each(["LuaTable<string, number>", "LuaMap<string, number>", "LuaSet<string>"])(
-        "invalid use method assignment (%p)",
+        "invalid use method assignment (%j)",
         type => {
             util.testModule`
                 const table = new ${type}();
@@ -184,7 +184,7 @@ describe("LuaTableHas extension", () => {
     );
 
     test.each(["LuaTable<string, number>", "LuaMap<string, number>", "LuaSet<string>"])(
-        "invalid use method expression (%p)",
+        "invalid use method expression (%j)",
         type => {
             util.testModule`
                 const table = new ${type}();
@@ -393,7 +393,7 @@ describe("LuaTable extension interface", () => {
     });
 
     test.each([["null"], ["undefined"], ["number | undefined"], ["string | null"], ["unknown"]])(
-        "LuaTable in strict mode does not accept key type that could be nil (%p)",
+        "LuaTable in strict mode does not accept key type that could be nil (%j)",
         keyType => {
             util.testExpression`new LuaTable<${keyType}, unknown>()`
                 .withLanguageExtensions()
@@ -474,7 +474,7 @@ describe("LuaTable extension interface", () => {
     });
 
     test.each(['new LuaTable().get("foo");', 'new LuaTable().set("foo", "bar");'])(
-        "table immediate access (%p)",
+        "table immediate access (%j)",
         statement => {
             util.testFunction(statement).withLanguageExtensions().expectToHaveNoDiagnostics();
         }
