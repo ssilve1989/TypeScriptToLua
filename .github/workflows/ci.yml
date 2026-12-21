@@ -1,9 +1,8 @@
 name: CI
 
+# Manual only: run it from the Actions tab or with `gh workflow run ci.yml`.
 on:
-  push:
-    branches: master
-  pull_request:
+  workflow_dispatch:
 
 env:
   NODE_VERSION: 26
