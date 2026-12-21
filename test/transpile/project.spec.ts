@@ -33,3 +33,10 @@ test("should give verbose output", () => {
 
     expect(consoleLogs).toMatchSnapshot();
 });
+
+test("resolves relative compilerOptions.types entries from the tsconfig directory", () => {
+    const projectDir = path.join(__dirname, "project-with-relative-types");
+    util.testProject(path.join(projectDir, "tsconfig.json"))
+        .setMainFileName(path.join(projectDir, "main.ts"))
+        .expectToHaveNoDiagnostics();
+});
